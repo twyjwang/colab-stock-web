@@ -50,7 +50,7 @@ SWING_CFG = {
 }
 
 def check_and_install(pkg_name, min_version=None, force_version=None, no_deps=False):
-    """檢查套件是否存在與版本，必要時自動安裝"""
+    """檢查套件是否存在與版本,必要時自動安裝"""
     import subprocess, sys
     try:
         if force_version:
@@ -71,7 +71,7 @@ def check_and_install(pkg_name, min_version=None, force_version=None, no_deps=Fa
 # 安裝必要套件（只在缺少或版本不足時才安裝）
 check_and_install('ta', min_version='0.5.25')
 check_and_install('twstock', no_deps=True)  # 避免升級 requests 造成 google-colab 衝突
-# requests 由 Colab 環境預裝管理，不手動安裝以避免版本衝突
+# requests 由 Colab 環境預裝管理,不手動安裝以避免版本衝突
 check_and_install('FinMind', min_version='1.0.0')
 check_and_install('yfinance')  # 備援資料來源（流通股數、PE、52週高低）
 
@@ -131,14 +131,14 @@ def send_line_message(user_id, message, channel_access_token, retries=3):
         try:
             response = requests.post(url, headers=headers, json=payload, timeout=10)
             if response.status_code == 200:
-                print("✅ 成功發送至 LINE")
+                print("[V] 成功發送至 LINE")
                 return True
             else:
                 print(f"⚠️ 第 {attempt+1} 次發送失敗 ({response.status_code}): {response.text[:100]}")
         except requests.exceptions.RequestException as e:
             print(f"⚠️ 網路錯誤: {e}, 重試中...")
             time.sleep(2)
-    print("❌ 發送多次失敗，放棄。")
+    print("[X] 發送多次失敗,放棄。")
     return False
 
 # ---------- 🧠 FinMind 初始化 ----------
@@ -167,15 +167,15 @@ def check_tse_latest_data(df, auto_mode=False, continue_on_old_data=True):
     today = datetime.today().date()
 
     if last_date < today and is_tse_trading_day(today):
-        print(f"⚠️ 資料尚未更新（最後日期 {last_date}），今日應為交易日。")
+        print(f"⚠️ 資料尚未更新（最後日期 {last_date}）,今日應為交易日。")
         if auto_mode:
             print("🔸 自動模式啟用 → 跳過分析。")
             return False
         elif continue_on_old_data:
-            print("✅ 使用前一交易日資料繼續分析。")
+            print("[V] 使用前一交易日資料繼續分析。")
             return True
         else:
-            print("❌ 資料未更新，中止分析。")
+            print("[X] 資料未更新,中止分析。")
             return False
     return True
 
@@ -193,13 +193,13 @@ def get_yfinance_supplement(stock_id, start_date=None, end_date=None):
     - 52週高低點
     - 本益比、殖利率、Beta
     - 股價歷史（FinMind 失敗時備援）
-    失敗時靜默回傳空 dict，不中斷主流程
+    失敗時靜默回傳空 dict,不中斷主流程
     """
     import re
     try:
         import yfinance as yf
     except ImportError:
-        print("⚠️ yfinance 未安裝，嘗試安裝中...")
+        print("⚠️ yfinance 未安裝,嘗試安裝中...")
         import subprocess, sys
         subprocess.run([sys.executable, '-m', 'pip', 'install', 'yfinance', '-q'], check=False)
         try:
@@ -233,15 +233,15 @@ def get_yfinance_supplement(stock_id, start_date=None, end_date=None):
 
         # 股價備援（FinMind 失敗時使用）
         if start_date:
-            hist = ticker.history(start=start_date, end=end_date or pd.Timestamp.today().strftime('%Y-%m-%d'), auto_adjust=True)  # T3：還原股價，消除分割/除權息跳空
+            hist = ticker.history(start=start_date, end=end_date or pd.Timestamp.today().strftime('%Y-%m-%d'), auto_adjust=True)  # T3：還原股價,消除分割/除權息跳空
             if not hist.empty:
                 hist.index = pd.to_datetime(hist.index).tz_localize(None)
-                # T3：auto_adjust=True 時 Close 已是還原股價，直接使用
+                # T3：auto_adjust=True 時 Close 已是還原股價,直接使用
                 result['price_df'] = hist[['Open','High','Low','Close','Volume']].copy()
                 result['price_df'].columns = ['Open','High','Low','Close','Volume']
 
         if result:
-            print(f"✅ yfinance 補充資料取得：{ticker_sym}（流通股數:{result.get('issue_shares','N/A'):,} 股）")
+            print(f"[V] yfinance 補充資料取得：{ticker_sym}（流通股數:{result.get('issue_shares','N/A'):,} 股）")
         return result
 
     except Exception as e:
@@ -255,7 +255,7 @@ def get_stock_data_from_finmind(stock_id, start_date='2022-01-01', end_date=None
     import pandas as pd
     from FinMind.data import DataLoader
 
-    # ✅ 清理代碼
+    # [V] 清理代碼
     stock_id = re.sub(r'[^0-9a-zA-Z]', '', stock_id)
     if end_date is None:
         end_date = datetime.datetime.today().strftime('%Y-%m-%d')
@@ -265,8 +265,8 @@ def get_stock_data_from_finmind(stock_id, start_date='2022-01-01', end_date=None
         api.login_by_token(api_token='eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJkYXRlIjoiMjAyNS0wOS0yNCAxMzoyNDo0NCIsInVzZXJfaWQiOiJkaWVjZTA0IiwiaXAiOiI1OS4xMjAuMjI4LjEzMiJ9.37mwbM4dfy8ZiZ0lfy55ewZg3YSPD0-BdDyFYLA9_jo')
 
         print(f"🚀 下載 FinMind 股價資料：{stock_id}（{start_date}～{end_date}）")
-        # FinMind TaiwanStockPriceAdj 為付費功能，改用 yfinance auto_adjust=True
-        # yfinance 的還原股價完全免費，且會自動處理分割/除息
+        # FinMind TaiwanStockPriceAdj 為付費功能,改用 yfinance auto_adjust=True
+        # yfinance 的還原股價完全免費,且會自動處理分割/除息
         data = api.taiwan_stock_daily(
             stock_id=stock_id, start_date=start_date, end_date=end_date
         )
@@ -282,24 +282,24 @@ def get_stock_data_from_finmind(stock_id, start_date='2022-01-01', end_date=None
         inst = chip_data['institution']
 
     except Exception as e:
-        print(f"❌ FinMind 抓取資料時發生錯誤：{e}")
+        print(f"[X] FinMind 抓取資料時發生錯誤：{e}")
         return None
 
     if data.empty:
-        print("⚠️ FinMind 無法取得股價資料，嘗試 yfinance 備援...")
+        print("⚠️ FinMind 無法取得股價資料,嘗試 yfinance 備援...")
         _yf_backup = get_yfinance_supplement(stock_id, start_date, end_date)
         if _yf_backup.get('price_df') is not None and not _yf_backup['price_df'].empty:
-            print("✅ yfinance 備援股價成功")
+            print("[V] yfinance 備援股價成功")
             data = _yf_backup['price_df'].copy()
             data.index.name = 'Date'
             _yf_issue_shares = _yf_backup.get('issue_shares')
             _yf_price_df = None
         else:
-            print("❌ yfinance 備援也失敗")
+            print("[X] yfinance 備援也失敗")
             return None
 
     # === 整理股價 ===
-    # FinMind 股價為原始未還原股價，OHLC 改用 yfinance 還原股價覆蓋
+    # FinMind 股價為原始未還原股價,OHLC 改用 yfinance 還原股價覆蓋
     data.columns = [col.lower() for col in data.columns]
     rename_map = {
         'open': 'Open', 'high': 'High', 'max': 'High',
@@ -310,7 +310,7 @@ def get_stock_data_from_finmind(stock_id, start_date='2022-01-01', end_date=None
     data['Date'] = pd.to_datetime(data['date'])
     data.set_index('Date', inplace=True)
 
-    # ✅ 用 yfinance 還原股價覆蓋 FinMind 的 OHLC（免費且自動處理分割/除息）
+    # [V] 用 yfinance 還原股價覆蓋 FinMind 的 OHLC（免費且自動處理分割/除息）
     try:
         import yfinance as _yf_adj
         _ticker_sym = stock_id if stock_id.endswith('.TW') else stock_id + '.TW'
@@ -325,13 +325,13 @@ def get_stock_data_from_finmind(stock_id, start_date='2022-01-01', end_date=None
             _common = data.index.intersection(_adj_ohlcv.index)
             if len(_common) >= len(data)*0.8:  # 至少80%日期重疊才覆蓋
                 data.loc[_common, ['Open','High','Low','Close','Volume']] = _adj_ohlcv.loc[_common]
-                print(f'  ✅ yfinance 還原股價覆蓋成功（{len(_common)}筆）')
+                print(f'  [V] yfinance 還原股價覆蓋成功（{len(_common)}筆）')
             else:
-                print(f'  ⚠️ yfinance 日期重疊不足({len(_common)}/{len(data)})，保留 FinMind 原始股價')
+                print(f'  ⚠️ yfinance 日期重疊不足({len(_common)}/{len(data)}),保留 FinMind 原始股價')
         else:
-            print(f'  ⚠️ yfinance 還原股價回傳空資料，保留 FinMind 原始股價')
+            print(f'  ⚠️ yfinance 還原股價回傳空資料,保留 FinMind 原始股價')
     except Exception as _adj_e:
-        print(f'  ⚠️ yfinance 還原股價失敗({_adj_e})，保留 FinMind 原始股價')
+        print(f'  ⚠️ yfinance 還原股價失敗({_adj_e}),保留 FinMind 原始股價')
 
     # === 整理融資融券 ===
     if not margin.empty:
@@ -347,18 +347,18 @@ def get_stock_data_from_finmind(stock_id, start_date='2022-01-01', end_date=None
     if not inst.empty:
         inst_for_join = inst.copy()
 
-        # 情況A：已是 pivot 後格式（含 Inst_ 欄位，來自 get_chip_data_from_finmind）
+        # 情況A：已是 pivot 後格式（含 Inst_ 欄位,來自 get_chip_data_from_finmind）
         inst_cols = [c for c in inst_for_join.columns if str(c).startswith('Inst_')]
         if inst_cols:
             inst_for_join['date'] = pd.to_datetime(inst_for_join['date'])
             inst_for_join.set_index('date', inplace=True)
-            # 修正：同名欄位（如 Inst_自營商 自行+避險）先加總後去重，避免 join 後出現重複欄位
+            # 修正：同名欄位（如 Inst_自營商 自行+避險）先加總後去重,避免 join 後出現重複欄位
             _inst_sub = inst_for_join[inst_cols]
             if _inst_sub.columns.duplicated().any():
                 _inst_sub = _inst_sub.T.groupby(level=0).sum().T
             data = data.join(_inst_sub, how='left')
 
-        # 情況B：原始格式（含 name / buy / sell，需自行 pivot）
+        # 情況B：原始格式（含 name / buy / sell,需自行 pivot）
         else:
             _nc = next((c for c in ['name','InstitutionalInvestors','investor_name']
                         if c in inst_for_join.columns), None)
@@ -370,7 +370,7 @@ def get_stock_data_from_finmind(stock_id, start_date='2022-01-01', end_date=None
                 inst_pivot.index = pd.to_datetime(inst_pivot.index)
                 data = data.join(inst_pivot, how='left')
             else:
-                print(f"⚠️ 法人資料格式未知，實際欄位：{list(inst_for_join.columns)}")
+                print(f"⚠️ 法人資料格式未知,實際欄位：{list(inst_for_join.columns)}")
     # === 存入 yfinance 補充欄位（PE、52週高低、Beta）===
     if '_yf' in locals() and _yf:
         if _yf.get('52w_high'):    data['YF_52W_High']  = float(_yf['52w_high'])
@@ -394,9 +394,9 @@ def get_stock_data_from_finmind(stock_id, start_date='2022-01-01', end_date=None
     if '_yf_issue_shares' in locals() and _yf_issue_shares:
         _final_issue_shares = normalize_issue_shares(_yf_issue_shares)
         if _final_issue_shares:
-            print(f'✅ 流通股數來源：yfinance（{_final_issue_shares:,.0f} 股）')
+            print(f'[V] 流通股數來源：yfinance（{_final_issue_shares:,.0f} 股）')
     # 再嘗試 FinMind taiwan_stock_info
-    # ✅ 修正：新版 FinMind(>=1.6) taiwan_stock_info 不接受 stock_id 參數
+    # [V] 修正：新版 FinMind(>=1.6) taiwan_stock_info 不接受 stock_id 參數
     #         改為取全市場清單後篩選
     if _final_issue_shares is None:
         try:
@@ -408,20 +408,20 @@ def get_stock_data_from_finmind(stock_id, start_date='2022-01-01', end_date=None
                 if _share_col and not _info.empty:
                     _final_issue_shares = normalize_issue_shares(_info[_share_col].iloc[0])
                     if _final_issue_shares:
-                        print(f'✅ 流通股數來源：FinMind（{_final_issue_shares:,.0f} 股）')
+                        print(f'[V] 流通股數來源：FinMind（{_final_issue_shares:,.0f} 股）')
         except Exception as _e:
             print(f'⚠️ FinMind 流通股數失敗：{_e}')
-    # 最終備援：用近60日「中位數」日量×60估算，避免高換手率爆高
+    # 最終備援：用近60日「中位數」日量×60估算,避免高換手率爆高
     if _final_issue_shares is None:
         try:
             _vol_median = float(data['Volume'].tail(60).median()) * 1000  # 千股→股
-            # 台股正常換手率約 0.3%~3%，中位數日量 / 換手率1.5% = 流通股數
+            # 台股正常換手率約 0.3%~3%,中位數日量 / 換手率1.5% = 流通股數
             _final_issue_shares = max(_vol_median / 0.015, 50_000_000)  # 最少5000萬股
-            print(f'⚠️ 流通股數使用估算值（{_final_issue_shares:,.0f} 股），換手率僅供參考')
+            print(f'⚠️ 流通股數使用估算值（{_final_issue_shares:,.0f} 股）,換手率僅供參考')
         except: pass
     data['IssueShares'] = _final_issue_shares
 
-    print(f"✅ 完成合併，共 {len(data)} 筆，含籌碼欄位：{[c for c in data.columns if 'Margin' in c or 'Inst' in c]}")
+    print(f"[V] 完成合併,共 {len(data)} 筆,含籌碼欄位：{[c for c in data.columns if 'Margin' in c or 'Inst' in c]}")
     return data
 
 
@@ -445,13 +445,13 @@ def backtest_strategy_improved(
     ma_short=8,
     ma_long=20,
     initial_capital=100000,
-    stop_loss=0.05,       # 舊參數保留（向後相容），實際用 ATR 倍數
-    take_profit=0.1,      # 舊參數保留（向後相容），實際用動態停利
+    stop_loss=0.05,       # 舊參數保留（向後相容）,實際用 ATR 倍數
+    take_profit=0.1,      # 舊參數保留（向後相容）,實際用動態停利
     fee_rate=0.001425,
     cooldown_days=3,
     max_hold_days=None    # [v31] 預設 None → 使用 SWING_CFG['max_hold']
 ):
-    # [v31 修正C] 使用 SWING_CFG 統一出場參數，消除回測/實盤落差
+    # [v31 修正C] 使用 SWING_CFG 統一出場參數,消除回測/實盤落差
     _sl_atr   = SWING_CFG['sl_atr']
     _tp_fixed = SWING_CFG['tp_fixed']
     _tp_swing = SWING_CFG['tp_swing']
@@ -485,7 +485,7 @@ def backtest_strategy_improved(
     _cooldown_left = 0   # 1-A：目前冷卻剩餘天數
 
     for i in range(len(df)):
-        # T3：所有指標只用 .iloc[i]（當日），無 look-ahead bias
+        # T3：所有指標只用 .iloc[i]（當日）,無 look-ahead bias
         rsi = df['RSI'].iloc[i]
         ma_s = df['MA_short'].iloc[i]
         ma_l = df['MA_long'].iloc[i]
@@ -501,7 +501,7 @@ def backtest_strategy_improved(
             _cooldown_left -= 1
 
         # 修正3：回測買進對齊 L2_Buy 訊號（原本用獨立 RSI<30 邏輯）
-        # L2_Buy 已預先計算在 df 中，直接使用確保回測與訊號一致
+        # L2_Buy 已預先計算在 df 中,直接使用確保回測與訊號一致
         _l2_signal = bool(df['L2_Buy'].iloc[i]) if 'L2_Buy' in df.columns else False
         _l1_signal = bool(df['Buy_Signal'].iloc[i]) if 'Buy_Signal' in df.columns else False
         _use_signal = _l2_signal or (_l1_signal and _cooldown_left == 0)
@@ -532,7 +532,7 @@ def backtest_strategy_improved(
             # [v31 修正C] ATR 倍數停損 + 動態停利（與實盤一致）
             _atr_now = float(df['ATR'].iloc[i]) if 'ATR' in df.columns and not pd.isna(df['ATR'].iloc[i]) else float(buy_price) * 0.02
             sl_trigger = price <= (buy_price - _sl_atr * _atr_at_buy)
-            # [v31 修正F] 動態停利：波段強度 × tp_swing，上限 tp_max
+            # [v31 修正F] 動態停利：波段強度 × tp_swing,上限 tp_max
             _ss_v = float(df['Swing_Strength'].iloc[i]) if 'Swing_Strength' in df.columns else 0
             _tp_pct = min(_ss_v / 100 * _tp_swing, _tp_max) if _ss_v > 5 else _tp_fixed
             tp_trigger = change >= _tp_pct
@@ -564,13 +564,13 @@ def backtest_strategy_improved(
                 equity_curve.append(capital)
                 position = None
             else:
-                # 持有期間資金不變，記錄曲線
+                # 持有期間資金不變,記錄曲線
                 equity_curve.append(capital)
         else:
-            # 空倉期間資金不變，記錄曲線
+            # 空倉期間資金不變,記錄曲線
             equity_curve.append(capital)
 
-    # 若最後仍有持倉，收盤價賣出
+    # 若最後仍有持倉,收盤價賣出
     if position is not None:
         final_price = close_prices.iloc[-1]
         ret = (final_price - buy_price) / buy_price
@@ -626,7 +626,7 @@ def worker(params_df):
 
 
 # =========================================
-# 📡 TWSE T86 三大法人備用函式（免費官方 API，無需 Token）
+# 📡 TWSE T86 三大法人備用函式（免費官方 API,無需 Token）
 # =========================================
 def get_inst_data_from_twse(stock_id, start_date, end_date):
     """
@@ -726,7 +726,7 @@ def get_chip_data_from_finmind(stock_id, start_date, end_date):
         print(f"⚠️ 融資融券下載失敗：{e}")
         margin = pd.DataFrame()
 
-    # --- 三大法人（FinMind 優先，失敗自動改用 TWSE T86 官方 API）---
+    # --- 三大法人（FinMind 優先,失敗自動改用 TWSE T86 官方 API）---
     inst = pd.DataFrame()
     try:
         _inst_raw = api.taiwan_stock_institutional_investors(
@@ -756,7 +756,7 @@ def get_chip_data_from_finmind(stock_id, start_date, end_date):
             elif '投信' in str(c) or 'Trust' in str(c):  col_map[c] = 'Inst_投信'
             elif '自營' in str(c) or 'Dealer' in str(c): col_map[c] = 'Inst_自營商'
         inst_pivot.rename(columns=col_map, inplace=True)
-        # 修正：自營商有「自行買賣」與「避險」兩欄，rename 後同名，需加總合併
+        # 修正：自營商有「自行買賣」與「避險」兩欄,rename 後同名,需加總合併
         _inst_cols_only = [c for c in inst_pivot.columns if str(c).startswith('Inst_')]
         if inst_pivot[_inst_cols_only].columns.duplicated().any():
             _keep = inst_pivot[['date']].copy()
@@ -764,10 +764,10 @@ def get_chip_data_from_finmind(stock_id, start_date, end_date):
             inst_pivot = pd.concat([_keep, _merged], axis=1)
         inst_pivot['date'] = pd.to_datetime(inst_pivot['date'])
         inst = inst_pivot
-        print("✅ 法人資料來源：FinMind")
+        print("[V] 法人資料來源：FinMind")
 
     except Exception as e:
-        print(f"⚠️ FinMind 法人失敗（{e}），改用 TWSE T86 API …")
+        print(f"⚠️ FinMind 法人失敗（{e}）,改用 TWSE T86 API …")
         try:
             _twse = get_inst_data_from_twse(stock_id, start_date, end_date)
             if _twse.empty:
@@ -782,7 +782,7 @@ def get_chip_data_from_finmind(stock_id, start_date, end_date):
             }, inplace=True)
             inst_pivot['date'] = pd.to_datetime(inst_pivot['date'])
             inst = inst_pivot
-            print("✅ 法人資料來源：TWSE T86（官方備用）")
+            print("[V] 法人資料來源：TWSE T86（官方備用）")
         except Exception as e2:
             print(f"⚠️ TWSE T86 也失敗：{e2}")
             inst = pd.DataFrame()
@@ -826,10 +826,10 @@ def run_backtest(stock_symbol, period='1y', max_workers=8, auto_mode=False):
         return None, None, None
 
     if not check_tse_latest_data(df, auto_mode=auto_mode):
-        print("🚫 資料未更新，中止分析")
+        print("🚫 資料未更新,中止分析")
         return None, None, None
 
-    # 參數空間，注意 ma_long > ma_short
+    # 參數空間,注意 ma_long > ma_short
     param_list = [(rsi_buy, rsi_sell, ma_short, ma_long)
                   for rsi_buy  in [25, 30, 35, 40]
                   for rsi_sell in [60, 65, 70, 75]
@@ -849,7 +849,7 @@ def run_backtest(stock_symbol, period='1y', max_workers=8, auto_mode=False):
                 results.append(future.result())
                 pbar.update(1)
     except Exception as e:
-        print(f"❌ 多進程回測出錯: {e}")
+        print(f"[X] 多進程回測出錯: {e}")
         return df, None, None
     finally:
         pbar.close()
@@ -861,7 +861,7 @@ def run_backtest(stock_symbol, period='1y', max_workers=8, auto_mode=False):
     results_df = results_df.sort_values(by=['Win_Rate', 'Total_Return'], ascending=False).reset_index(drop=True)
 
     if results_df.empty:
-        print("⚠️ 所有組合回測失敗，請檢查資料或策略")
+        print("⚠️ 所有組合回測失敗,請檢查資料或策略")
         return df, None, results_df
 
     best_params = results_df.iloc[0]
@@ -870,7 +870,7 @@ def run_backtest(stock_symbol, period='1y', max_workers=8, auto_mode=False):
     with open('best_params.pkl', 'wb') as f:
         pickle.dump(best_params, f)
 
-    print("\n✅ 最佳參數組合")
+    print("\n[V] 最佳參數組合")
     print(best_params)
     return df, best_params, results_df
 
@@ -908,13 +908,13 @@ def fetch_finmind_data(stock_symbol, api_key, start_date, end_date):
     if r_inst.status_code == 200:
         df_inst = pd.DataFrame(r_inst.json().get('data', []))
 
-    # 若 FinMind REST 無法提供有效的 name/buy/sell 欄，改用 TWSE T86
+    # 若 FinMind REST 無法提供有效的 name/buy/sell 欄,改用 TWSE T86
     if df_inst.empty or not {'buy','sell'}.issubset(df_inst.columns):
-        print("⚠️ FinMind REST 法人資料不完整，改用 TWSE T86 …")
+        print("⚠️ FinMind REST 法人資料不完整,改用 TWSE T86 …")
         stock_id_clean = stock_symbol.replace('.TW','').replace('.tw','')
         df_inst = get_inst_data_from_twse(stock_id_clean, start_date, end_date)
         if not df_inst.empty:
-            print("✅ fetch_finmind_data 法人資料來源：TWSE T86")
+            print("[V] fetch_finmind_data 法人資料來源：TWSE T86")
 
     return df_margin, df_inst
 
@@ -941,22 +941,22 @@ def analyze_margin_data(df_margin):
         )
 
         if short_ratio > 60:
-            margin_commentary = "📘 券資比偏高，市場可能出現軋空行情或過熱，留意回檔風險。"
+            margin_commentary = "📘 券資比偏高,市場可能出現軋空行情或過熱,留意回檔風險。"
         elif short_ratio > 40:
-            margin_commentary = "📘 券資比偏高，可能是多空拉鋸，操作上需謹慎。"
+            margin_commentary = "📘 券資比偏高,可能是多空拉鋸,操作上需謹慎。"
         elif short_ratio < 10:
-            margin_commentary = "📘 券資比偏低，市場看空意願不強，屬中性偏多。"
+            margin_commentary = "📘 券資比偏低,市場看空意願不強,屬中性偏多。"
         else:
-            margin_commentary = "📘 券資比中性，市場情緒穩定，無明顯方向。"
+            margin_commentary = "📘 券資比中性,市場情緒穩定,無明顯方向。"
 
     return margin_info_text, margin_commentary
 
 # 分析法人買賣超資料（你原本函式）
 def analyze_institution_data(df_inst):
     if df_inst.empty:
-        return "⚠️ 資料為空，無法分析", "📘 尚無法人買賣超資料可供分析。"
+        return "⚠️ 資料為空,無法分析", "📘 尚無法人買賣超資料可供分析。"
 
-    # 動態偵測法人名稱欄位（SDK 回傳 'name'，REST API 回傳 'InstitutionalInvestors'）
+    # 動態偵測法人名稱欄位（SDK 回傳 'name',REST API 回傳 'InstitutionalInvestors'）
     name_col = None
     for candidate in ['name', 'InstitutionalInvestors', 'investor_name', 'institutional_investors']:
         if candidate in df_inst.columns:
@@ -994,7 +994,7 @@ def analyze_institution_data(df_inst):
         if foreign['buy'].sum() == 0 and foreign['sell'].sum() == 0:
             inst_commentary += "\n- 外資觀望（無交易）。"
         else:
-            inst_commentary += "\n- 外資雙向操作，偏中性。"
+            inst_commentary += "\n- 外資雙向操作,偏中性。"
 
     if trust_net > 0:
         inst_commentary += "\n- 投信偏多。"
@@ -1004,7 +1004,7 @@ def analyze_institution_data(df_inst):
         if trust['buy'].sum() == 0 and trust['sell'].sum() == 0:
             inst_commentary += "\n- 投信觀望（無交易）。"
         else:
-            inst_commentary += "\n- 投信雙向操作，偏中性。"
+            inst_commentary += "\n- 投信雙向操作,偏中性。"
 
     if dealer_net > 0:
         inst_commentary += "\n- 自營商偏多。"
@@ -1014,14 +1014,14 @@ def analyze_institution_data(df_inst):
         if dealer['buy'].sum() == 0 and dealer['sell'].sum() == 0:
             inst_commentary += "\n- 自營商觀望（無交易）。"
         else:
-            inst_commentary += "\n- 自營商雙向操作，偏中性。"
+            inst_commentary += "\n- 自營商雙向操作,偏中性。"
 
     total_net = foreign_net + trust_net + dealer_net
 
     if total_net > 0 and (foreign_net > 0 or dealer_net > 0):
         concentration_comment = "📘 主力集中度上升 → 短線可能有吸籌跡象"
     elif total_net < 0 and (foreign_net < 0 and dealer_net < 0):
-        concentration_comment = "📕 主力分散 → 市場籌碼鬆動，支撐力下降"
+        concentration_comment = "📕 主力分散 → 市場籌碼鬆動,支撐力下降"
     else:
         concentration_comment = "📗 籌碼中性 → 主力尚未明顯表態"
 
@@ -1122,9 +1122,9 @@ def multi_factor_scoring(
 
     # RSI 評分
     if recent_rsi < 30:
-        rsi_score = 2  # 超賣，買進訊號
+        rsi_score = 2  # 超賣,買進訊號
     elif recent_rsi > 70:
-        rsi_score = -2  # 超買，賣出訊號
+        rsi_score = -2  # 超買,賣出訊號
     else:
         rsi_score = 0
     score += rsi_score * weights["rsi"]
@@ -1181,7 +1181,7 @@ def multi_factor_scoring(
     normalized = round(score / MAX_RAW * 10, 1)
 
     # 決策門檻（基於正規化後分數）
-    # ⚠️ 修A：RSI>70 超買時，即使評分高仍降級為「建議觀望」，防止在超買區鼓勵買進
+    # ⚠️ 修A：RSI>70 超買時,即使評分高仍降級為「建議觀望」,防止在超買區鼓勵買進
     if recent_rsi > 70:
         if normalized >= 2.5:
             decision = "⚠️ 超買觀望（評分偏多但RSI過熱）"
@@ -1208,7 +1208,7 @@ def detect_overheat_risk(recent_rsi, recent_price, neckline_price, macd_value, p
     recent_price: 最近的股價
     neckline_price: W 頸線價格（若無則為 None）
     macd_value: MACD 值
-    price_gap_threshold: 價格距離頸線超過多少比率視為過熱，預設 8%
+    price_gap_threshold: 價格距離頸線超過多少比率視為過熱,預設 8%
 
     回傳：
     is_overheat (bool): 是否過熱
@@ -1219,19 +1219,19 @@ def detect_overheat_risk(recent_rsi, recent_price, neckline_price, macd_value, p
 
     # 條件1：RSI 大於 80
     if recent_rsi > 80:
-        risk_message += "⚠️ RSI 過熱（超過80），短線回檔風險高。\n"
+        risk_message += "⚠️ RSI 過熱（超過80）,短線回檔風險高。\n"
         is_overheat = True
 
     # 條件2：價格已遠離W頸線
     if neckline_price is not None and neckline_price > 0:
         price_gap = (recent_price - neckline_price) / neckline_price
         if price_gap > price_gap_threshold:
-            risk_message += f"⚠️ 價格已高於頸線 {price_gap*100:.1f}% 以上，建議勿追高。\n"
+            risk_message += f"⚠️ 價格已高於頸線 {price_gap*100:.1f}% 以上,建議勿追高。\n"
             is_overheat = True
 
     # 條件3：MACD 過高可能乖離過大
     if macd_value > 3:
-        risk_message += "⚠️ MACD動能過強，可能為末升段，請留意主力出貨。\n"
+        risk_message += "⚠️ MACD動能過強,可能為末升段,請留意主力出貨。\n"
         is_overheat = True
 
     return is_overheat, risk_message
@@ -1244,12 +1244,12 @@ def detect_overheat_risk(recent_rsi, recent_price, neckline_price, macd_value, p
 def calc_entry_prices(df, signal_level, support_price, resistance_price,
                       w_neckline_price=None, breakout_date=None):
     """
-    根據訊號層級與支撐壓力，計算三個推薦進場價位
+    根據訊號層級與支撐壓力,計算三個推薦進場價位
     核心原則：保守 <= 理想 <= 積極 <= 目前股價（不追高）
     """
     import numpy as np
 
-    # [v31 修正F] 動態停利：Swing_Strength × tp_swing，上限 30%
+    # [v31 修正F] 動態停利：Swing_Strength × tp_swing,上限 30%
     _sw_str  = float(df['Swing_Strength'].iloc[-1]) if 'Swing_Strength' in df.columns else 0
     _atr_val = float(df['ATR'].iloc[-1]) if 'ATR' in df.columns else 0
     close  = float(df['Close'].iloc[-1])
@@ -1266,55 +1266,55 @@ def calc_entry_prices(df, signal_level, support_price, resistance_price,
 
     # ── 依訊號層級決定進場策略 ──
     if 'L3' in signal_level and '買' in signal_level:
-        # L3：當下積極進場，三個價位接近現價
+        # L3：當下積極進場,三個價位接近現價
         aggressive   = close                              # 現價即可進場
         ideal        = round(max(close * 0.99, ma_ref), 2)   # 略低或均線
         conservative = round(max(_ma60_sp, _ma20_sp * 0.97, close * 0.94), 2) # MA60/MA20 支撐
         stop_loss    = round(sp * 0.97, 2)
         target       = round(close + risk_range * 0.8, 2)
-        method       = 'L3量價趨勢齊備，可積極進場'
-        summary      = f'現價 {close:.2f} 可進，理想等回 {ideal:.2f}'
+        method       = 'L3量價趨勢齊備,可積極進場'
+        summary      = f'現價 {close:.2f} 可進,理想等回 {ideal:.2f}'
 
     elif 'L2' in signal_level and '買' in signal_level:
-        # L2：等回測均線，三個價位低於現價
-        aggressive   = round(min(ma_ref * 1.01, close * 0.99), 2)  # 均線稍上，但<現價
+        # L2：等回測均線,三個價位低於現價
+        aggressive   = round(min(ma_ref * 1.01, close * 0.99), 2)  # 均線稍上,但<現價
         ideal        = round(max((ma_ref + sp) / 2, sp * 1.03), 2) # 均線與支撐中間
         conservative = round(max(_ma60_sp, _ma20_sp * 0.97, close * 0.93), 2) # MA60/MA20 支撐
         stop_loss    = round(sp * 0.97, 2)
         target       = round(aggressive + risk_range * 0.7, 2)
-        method       = 'L2趨勢確認，等回測均線進場'
-        summary      = f'等回測 {ideal:.2f} 附近，不追現價 {close:.2f}'
+        method       = 'L2趨勢確認,等回測均線進場'
+        summary      = f'等回測 {ideal:.2f} 附近,不追現價 {close:.2f}'
 
     elif 'L1' in signal_level and '買' in signal_level:
-        # L1：有苗頭，等支撐確認
+        # L1：有苗頭,等支撐確認
         aggressive   = round(min(ma_ref, close * 0.98), 2)         # 均線或-2%
         ideal        = round(max(sp * 1.02, close * 0.95), 2)      # 支撐上2%
         conservative = round(max(_ma60_sp, _ma20_sp * 0.96, close * 0.92), 2) # MA60/MA20 支撐
         stop_loss    = round(sp * 0.96, 2)
         target       = round(aggressive + risk_range * 0.5, 2)
-        method       = 'L1有苗頭，保守等支撐確認'
+        method       = 'L1有苗頭,保守等支撐確認'
         summary      = f'建議等到 {conservative:.2f} 支撐區再進場'
 
     elif w_neckline_price and breakout_date:
-        # W型態：以頸線為基準，往下抓
+        # W型態：以頸線為基準,往下抓
         neck = float(w_neckline_price)
         aggressive   = round(min(neck * 1.01, close), 2)           # 頸線上1%但不超過現價
         ideal        = round(neck * 1.005, 2)                       # 頸線上0.5%
         conservative = round(max(neck, sp * 1.01), 2)              # 頸線或支撐上
         stop_loss    = round(neck * 0.97, 2)
         target       = round(neck + (neck - sp) * 1.5, 2)
-        method       = 'W頸線突破，頸線附近進場'
-        summary      = f'頸線 {neck:.2f} 附近進場，停損 {stop_loss:.2f}'
+        method       = 'W頸線突破,頸線附近進場'
+        summary      = f'頸線 {neck:.2f} 附近進場,停損 {stop_loss:.2f}'
 
     else:
-        # 無訊號：只給觀察價，不鼓勵進場
+        # 無訊號：只給觀察價,不鼓勵進場
         aggressive   = round(max(sp * 1.03, close * 0.97), 2)     # 現價-3%
         ideal        = round(max(sp * 1.01, close * 0.95), 2)     # 支撐上1%
         conservative = round(sp, 2)                                 # 支撐位
         stop_loss    = round(sp * 0.96, 2)
         target       = round(sp + risk_range * 0.4, 2)
-        method       = '無明確訊號，僅供觀察參考'
-        summary      = f'無訊號勿追，觀察 {conservative:.2f} 支撐能否守穩'
+        method       = '無明確訊號,僅供觀察參考'
+        summary      = f'無訊號勿追,觀察 {conservative:.2f} 支撐能否守穩'
 
     # ── 防呆：確保 保守 <= 理想 <= 積極 <= 股價 ──
     conservative = min(conservative, ideal)
@@ -1343,7 +1343,7 @@ def calc_entry_prices(df, signal_level, support_price, resistance_price,
 # 支撐壓力輸出
 def show_technical_signals(short_term_signal, long_term_signal, recent_price):
     """
-    顯示技術訊號提示，並在 summary_text 中加入支撐／壓力區。
+    顯示技術訊號提示,並在 summary_text 中加入支撐／壓力區。
 
     參數：
     short_term_signal: 短期技術訊號（例如 "買進", "賣出"）
@@ -1373,17 +1373,17 @@ def detect_M_pattern_advanced(df, fft_period=None):
     進階 M 型態偵測函式（含防呆機制）
 
     參數:
-    - df: DataFrame，需包含 'Close' 欄位，索引為日期
-    - fft_period: int 或 None，FFT 週期，用來強化訊息
+    - df: DataFrame,需包含 'Close' 欄位,索引為日期
+    - fft_period: int 或 None,FFT 週期,用來強化訊息
 
     回傳:
-    - m_pattern: dict 或 None，包含峰與谷的日期與價格資訊
-    - m_msg: str，分析結果訊息
+    - m_pattern: dict 或 None,包含峰與谷的日期與價格資訊
+    - m_msg: str,分析結果訊息
     """
 
     # 確保 Close 欄位存在
     if 'Close' not in df.columns:
-        return None, "⚠️ 資料中缺少 Close 欄位，無法分析。"
+        return None, "⚠️ 資料中缺少 Close 欄位,無法分析。"
 
     # 確保 close 是乾淨的一維 numpy array
     close_series = df['Close']
@@ -1392,7 +1392,7 @@ def detect_M_pattern_advanced(df, fft_period=None):
 
     close_series = close_series.dropna()
     if close_series.empty:
-        return None, "⚠️ Close 欄位資料為空，無法分析。"
+        return None, "⚠️ Close 欄位資料為空,無法分析。"
 
     # 轉成一維 ndarray（防止 shape=(N,1)）
     close = np.asarray(close_series, dtype=float).flatten()
@@ -1400,7 +1400,7 @@ def detect_M_pattern_advanced(df, fft_period=None):
 
     # 長度檢查
     if len(close) < 30:
-        return None, "⚠️ 資料長度不足，無法進行 M 型態分析。"
+        return None, "⚠️ 資料長度不足,無法進行 M 型態分析。"
 
     # 找峰與谷（確保輸入一維）
     try:
@@ -1409,7 +1409,7 @@ def detect_M_pattern_advanced(df, fft_period=None):
         peaks, _ = find_peaks(close, distance=_dist, prominence=close.std()*0.05)
         troughs, _ = find_peaks(-close, distance=_dist, prominence=close.std()*0.05)
     except ValueError:
-        return None, "⚠️ 資料格式錯誤，無法進行峰谷分析。"
+        return None, "⚠️ 資料格式錯誤,無法進行峰谷分析。"
 
     if len(peaks) < 2 or len(troughs) < 1:
         return None, "📘 尚未發現明顯的 M 型態。"
@@ -1417,25 +1417,25 @@ def detect_M_pattern_advanced(df, fft_period=None):
     m_pattern = None
     m_msg = "📘 尚未發現明顯的 M 型態。"
 
-    # 檢查 M 型態：第二頂略低於第一頂，且中間有谷
+    # 檢查 M 型態：第二頂略低於第一頂,且中間有谷
     for i in range(len(peaks) - 1):
         p1, p2 = peaks[i], peaks[i + 1]
         mid_troughs = [t for t in troughs if p1 < t < p2]
         if not mid_troughs:
             continue
 
-        # 修2C：選谷最深的點（非第一個谷），確保M頭谷夠深
+        # 修2C：選谷最深的點（非第一個谷）,確保M頭谷夠深
         t = min(mid_troughs, key=lambda x: close[x])
 
-        # 驗證谷深度：頸線需比兩頂至少低3%，太淺的不算M頭
+        # 驗證谷深度：頸線需比兩頂至少低3%,太淺的不算M頭
         trough_depth = (min(close[p1], close[p2]) - close[t]) / min(close[p1], close[p2])
         if trough_depth < 0.03:
-            continue  # 谷太淺，非真正M頭
+            continue  # 谷太淺,非真正M頭
 
         # 第二頂比第一頂略低（可調整比率）
         # 修2A：M頭條件放寬
-        # 第二頂可以等高（±3%）都算M型，不只限低於前頂
-        # 原條件 0.99 太嚴，導致等高M頭（如6257/009816）被漏判
+        # 第二頂可以等高（±3%）都算M型,不只限低於前頂
+        # 原條件 0.99 太嚴,導致等高M頭（如6257/009816）被漏判
         peak_diff = (close[p2] - close[p1]) / close[p1]
         if peak_diff <= 0.03:  # 第二頂不超過第一頂3%即算M頭
             m_pattern = {
@@ -1449,12 +1449,12 @@ def detect_M_pattern_advanced(df, fft_period=None):
 
             if fft_period is not None and fft_period < 25:
                 m_msg = (
-                    f"⚠️ 發現短週期 M 型態（週期約 {fft_period} 天），"
-                    f"頸線：{close[t]:.2f}，跌破需警戒。"
+                    f"⚠️ 發現短週期 M 型態（週期約 {fft_period} 天）,"
+                    f"頸線：{close[t]:.2f},跌破需警戒。"
                 )
             else:
                 m_msg = (
-                    f"⚠️ 疑似 M 型態形成，頸線支撐：{close[t]:.2f}，"
+                    f"⚠️ 疑似 M 型態形成,頸線支撐：{close[t]:.2f},"
                     "注意高檔反轉風險。"
                 )
             break  # 找到第一組就結束
@@ -1481,7 +1481,7 @@ def detect_false_breakout(prices, breakout_idx, neck_price, volumes=None, rsi_va
     """
     # 防呆檢查
     if breakout_idx is None or breakout_idx >= len(prices):
-        return False, "無有效突破點，無法判斷假突破"
+        return False, "無有效突破點,無法判斷假突破"
 
     # 成交量判斷（若有提供）
     if volumes is not None and len(volumes) >= lookback + breakout_idx:
@@ -1489,20 +1489,20 @@ def detect_false_breakout(prices, breakout_idx, neck_price, volumes=None, rsi_va
         avg_vol = sum(vol_slice) / len(vol_slice) if len(vol_slice) > 0 else 0
         current_vol = volumes[breakout_idx]
         if avg_vol > 0 and current_vol < avg_vol * volume_threshold:
-            return True, f"⚠️ 突破時成交量不足（突破成交量: {current_vol}, 平均成交量: {avg_vol:.2f}），疑似假突破"
+            return True, f"⚠️ 突破時成交量不足（突破成交量: {current_vol}, 平均成交量: {avg_vol:.2f}）,疑似假突破"
 
     # RSI 動能判斷（若有提供）
     if rsi_values is not None and breakout_idx < len(rsi_values):
         rsi_at_breakout = rsi_values[breakout_idx]
         if rsi_at_breakout < rsi_threshold:
-            return True, f"⚠️ RSI 動能不足（突破時 RSI: {rsi_at_breakout:.2f}），疑似假突破"
+            return True, f"⚠️ RSI 動能不足（突破時 RSI: {rsi_at_breakout:.2f}）,疑似假突破"
 
-    # 價格回檔判斷：突破後若價格快速跌回頸線以下，也視為假突破
+    # 價格回檔判斷：突破後若價格快速跌回頸線以下,也視為假突破
     post_break_prices = prices[breakout_idx: breakout_idx + lookback]
     if any(p < neck_price for p in post_break_prices):
-        return True, "⚠️ 突破後價格快速回落至頸線以下，疑似假突破"
+        return True, "⚠️ 突破後價格快速回落至頸線以下,疑似假突破"
 
-    return False, "突破確認，非假突破"
+    return False, "突破確認,非假突破"
 
 
 def plot_w_pattern_and_summary(df, stock_name, symbol, current_price, volumes=None):
@@ -1517,7 +1517,7 @@ def plot_w_pattern_and_summary(df, stock_name, symbol, current_price, volumes=No
     font_path = "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc"
     font_prop = fm.FontProperties(fname=font_path)
 
-    # ✅ 防止資料污染
+    # [V] 防止資料污染
     df = df.copy()
     df.index = pd.to_datetime(df.index)
 
@@ -1527,14 +1527,14 @@ def plot_w_pattern_and_summary(df, stock_name, symbol, current_price, volumes=No
     dates = df_clean.index
 
     if prices.ndim != 1 or len(prices) < 20:
-        return "資料不足，無法分析 W 型態", None, None
+        return "資料不足,無法分析 W 型態", None, None
 
     # 找兩個低點（底部）代表W的兩個谷
     inverted_prices = -prices
     bottoms, _ = find_peaks(inverted_prices, distance=5)
 
     if len(bottoms) < 2:
-        return "無法找到兩個底部，無法分析 W 型態", None, None
+        return "無法找到兩個底部,無法分析 W 型態", None, None
 
     # 頸線價是兩底之間最高點價格
     start = bottoms[0]
@@ -1596,7 +1596,7 @@ def plot_w_pattern_and_summary(df, stock_name, symbol, current_price, volumes=No
         neck_price,
         volumes=volumes,
         rsi_values=rsi_values
-    ) if breakout_idx is not None else (False, "尚未突破，無法判斷假突破")
+    ) if breakout_idx is not None else (False, "尚未突破,無法判斷假突破")
 
     # 繪圖
     fig, ax = plt.subplots(figsize=(14, 7))
@@ -1644,19 +1644,19 @@ def plot_w_pattern_and_summary(df, stock_name, symbol, current_price, volumes=No
     summary += f"頸線位置（阻力線）：{neck_date.date()} 價格 {neck_price:.2f}\n"
 
     if breakout_date:
-        summary += f"突破點發生於 {breakout_date.date()}，價格為 {breakout_price:.2f}\n"
-        summary += f"🔍 RSI值 = {rsi_at_breakout:.2f}（{'動能強勁 ✅' if rsi_at_breakout > 50 else '動能不足 ⚠️'}）\n"
+        summary += f"突破點發生於 {breakout_date.date()},價格為 {breakout_price:.2f}\n"
+        summary += f"🔍 RSI值 = {rsi_at_breakout:.2f}（{'動能強勁 [V]' if rsi_at_breakout > 50 else '動能不足 ⚠️'}）\n"
         if is_false:
-            summary += f"❌ 假突破警示：{false_msg}\n"
-            summary += "⚠️ 建議謹慎觀察，避免追高。\n"
+            summary += f"[X] 假突破警示：{false_msg}\n"
+            summary += "⚠️ 建議謹慎觀察,避免追高。\n"
         else:
-            summary += "✅ 技術面顯示有效突破頸線，搭配 RSI 支持，後續偏多看待。\n"
+            summary += "[V] 技術面顯示有效突破頸線,搭配 RSI 支持,後續偏多看待。\n"
 
         # 根據目前價格動態調整建議
         if current_price < stop_loss:
-            summary += f"⚠️ 注意：目前價格（{current_price:.2f}）已低於原建議停損價（{stop_loss:.2f}），應重新評估持倉風險。\n"
+            summary += f"⚠️ 注意：目前價格（{current_price:.2f}）已低於原建議停損價（{stop_loss:.2f}）,應重新評估持倉風險。\n"
         elif current_price >= profit_target:
-            summary += f"🎯 價格已達建議停利點（{profit_target:.2f}），可考慮部分/全部獲利了結，或拉高停損以保護報酬。\n"
+            summary += f"🎯 價格已達建議停利點（{profit_target:.2f}）,可考慮部分/全部獲利了結,或拉高停損以保護報酬。\n"
         else:
             summary += f"建議停損設於頸線下方約 2%（{stop_loss:.2f}）\n"
             summary += f"建議停利目標：{profit_target:.2f}\n"
@@ -1664,12 +1664,12 @@ def plot_w_pattern_and_summary(df, stock_name, symbol, current_price, volumes=No
         summary += "\n📌 操作建議：可考慮偏多操作或分批佈局觀察。\n"
 
     else:
-        summary += "尚未發生有效突破，請持續觀察價格是否突破頸線。\n"
-        summary += "\n❌ 判斷：尚未有效突破頸線 → 暫不建議進場，持續觀察\n"
+        summary += "尚未發生有效突破,請持續觀察價格是否突破頸線。\n"
+        summary += "\n[X] 判斷：尚未有效突破頸線 → 暫不建議進場,持續觀察\n"
 
         summary += "\n📌 注意事項：\n"
         summary += "- RSI > 50 可視為動能支持的突破。\n"
-        summary += "- 若突破後價格快速拉回，可能為假突破。\n"
+        summary += "- 若突破後價格快速拉回,可能為假突破。\n"
         summary += "- 可搭配成交量放大確認突破真實性。\n"
         summary += "- 停損點務必嚴守以控風險。\n"
 
@@ -1686,12 +1686,12 @@ import matplotlib.pyplot as plt
 def plot_fft_volume(df, symbol, stock_name, font_prop):
     _safe_sym = symbol.replace('.TW','').replace('/','_')
     _tmp = lambda n: f'/content/latest_signal_{_safe_sym}_{n}.png'
-    # 取得成交量資料，過濾空值與零值
+    # 取得成交量資料,過濾空值與零值
     volume = df['Volume'].astype(float).fillna(0).to_numpy().flatten()
     volume = volume[volume > 0]
 
     if len(volume) < 10:
-        print("⚠️ 成交量資料太少，無法進行 FFT 分析")
+        print("⚠️ 成交量資料太少,無法進行 FFT 分析")
         return None
 
     N = len(volume)
@@ -1747,7 +1747,7 @@ def plot_fft_volume(df, symbol, stock_name, font_prop):
 
     explanation_text = (
         "📘 振幅越高 → 該週期的成交量變化越明顯\n"
-        "📅 週期（天） = 1 / 頻率，顯示市場成交量循環時間\n"
+        "📅 週期（天） = 1 / 頻率,顯示市場成交量循環時間\n"
         "🔍 可觀察週期是否與價格高低點形成規律\n"
     )
     ax.text(0.07, max(power)*0.8, explanation_text, fontsize=10,
@@ -1758,17 +1758,17 @@ def plot_fft_volume(df, symbol, stock_name, font_prop):
         recent_vol = np.mean(volume[-fft_period:])
         prev_vol = np.mean(volume[-2*fft_period:-fft_period])
         if recent_vol > prev_vol:
-            ax.text(0.07, max(power)*0.55, "✅ 近期週期仍活躍，可能可操作",
+            ax.text(0.07, max(power)*0.55, "[V] 近期週期仍活躍,可能可操作",
                     fontsize=12, color='green', fontproperties=font_prop)
         else:
-            ax.text(0.07, max(power)*0.55, "⚠️ 成交週期減弱，建議觀察為主",
+            ax.text(0.07, max(power)*0.55, "⚠️ 成交週期減弱,建議觀察為主",
                     fontsize=12, color='red', fontproperties=font_prop)
 
     ax.set_xlabel('頻率 (cycles/day)', fontproperties=font_prop, fontsize=14)
     ax.set_ylabel('振幅', fontproperties=font_prop, fontsize=14)
     ax.set_title(f'{stock_name}（{symbol}）成交量頻譜分析（FFT）',
                  fontproperties=font_prop, fontsize=16)
-    plt.suptitle('此圖顯示成交量的週期性變化，找出市場節奏週期',
+    plt.suptitle('此圖顯示成交量的週期性變化,找出市場節奏週期',
                  fontsize=10, fontproperties=font_prop, color='gray')
     ax.grid(True)
     plt.xlim(0, 0.1)
@@ -1783,31 +1783,31 @@ def plot_fft_volume(df, symbol, stock_name, font_prop):
 
 def add_combined_signals(df, slopes, interval_centers, dates, fft_period=None):
     """
-    綜合訊號判斷，結合趨勢、RSI、均線、成交量週期等條件，產生綜合買賣訊號。
+    綜合訊號判斷,結合趨勢、RSI、均線、成交量週期等條件,產生綜合買賣訊號。
 
     參數:
-    - df: DataFrame，包含技術指標與原始價格資料
-    - slopes: 斜率列表，代表不同時間區間的趨勢方向
+    - df: DataFrame,包含技術指標與原始價格資料
+    - slopes: 斜率列表,代表不同時間區間的趨勢方向
     - interval_centers: 斜率對應的區間中心索引
     - dates: 日期索引對應的列表
-    - fft_period: 整數或None，成交量週期長度，用於判斷成交量週期是否活躍
+    - fft_period: 整數或None,成交量週期長度,用於判斷成交量週期是否活躍
 
     回傳:
     - df: 增加'Combined_Buy'與'Combined_Sell'欄位的DataFrame
     """
-    # ✅ 防止污染原始 df
+    # [V] 防止污染原始 df
     df = df.copy()
     # 預設欄位
     df['Combined_Buy'] = False
     df['Combined_Sell'] = False
 
-    # 將斜率轉為趨勢狀態（正斜率=1，負斜率=-1）
+    # 將斜率轉為趨勢狀態（正斜率=1,負斜率=-1）
     trend_status = np.array([1 if s > 0 else -1 for s in slopes])
     trend_map = pd.Series(trend_status, index=[dates[i] for i in interval_centers])
-    # 對整個DataFrame日期進行前向填充，缺失用0補齊
+    # 對整個DataFrame日期進行前向填充,缺失用0補齊
     trend_map = trend_map.reindex(df.index, method='ffill').fillna(0).values
 
-    # 擷取用於判斷的欄位陣列，加速索引
+    # 擷取用於判斷的欄位陣列,加速索引
     buy_signals = df['Buy_Signal'].values
     sell_signals = df['Sell_Signal'].values
     volumes = df['Volume'].values
@@ -1840,11 +1840,11 @@ def add_combined_signals(df, slopes, interval_centers, dates, fft_period=None):
             prev_vol = volumes[i - 2*fft_period:i - fft_period].mean()
             cycle_ok = recent_vol > prev_vol
 
-        # 綜合判斷買入條件：以 Buy_Signal 為主，趨勢與量能週期輔助確認
+        # 綜合判斷買入條件：以 Buy_Signal 為主,趨勢與量能週期輔助確認
         if buy_signal and (trend_up or close[i] > ma20[i]) and cycle_ok:
             df.at[df.index[i], 'Combined_Buy'] = True
 
-        # 綜合判斷賣出條件：以 Sell_Signal 為主，趨勢與量能週期輔助確認
+        # 綜合判斷賣出條件：以 Sell_Signal 為主,趨勢與量能週期輔助確認
         elif sell_signal and (trend_down or close[i] < ma20[i]) and cycle_ok:
             df.at[df.index[i], 'Combined_Sell'] = True
 
@@ -1879,7 +1879,7 @@ def predict_support_resistance_advanced(df, lookback_days=120, top_n=5, atr_mult
     # 防呆
     if df is None or df.empty:
         return [], "資料不足"
-    df = df.copy()  # ✅ 防止污染
+    df = df.copy()  # [V] 防止污染
     if not {'High','Low','Close','Volume'}.issubset(set(df.columns)):
         return [], "DataFrame 必須包含 High/Low/Close/Volume"
     df2 = df.copy().dropna()
@@ -1891,7 +1891,7 @@ def predict_support_resistance_advanced(df, lookback_days=120, top_n=5, atr_mult
     last_close = float(recent['Close'].iloc[-1])
 
     # ATR 作為波動尺度
-    window_for_atr = 14   # ATR 計算周期，常用 14 天
+    window_for_atr = 14   # ATR 計算周期,常用 14 天
     atr_ind = ta.volatility.AverageTrueRange(
       high=recent['High'],
       low=recent['Low'],
@@ -1906,7 +1906,7 @@ def predict_support_resistance_advanced(df, lookback_days=120, top_n=5, atr_mult
     # 候選來源：局部高低點 + 均線 + 布林 + 成交量高點
     from scipy.signal import find_peaks
     prices = recent['Close'].values
-    _prom = max(np.std(prices) * 0.3, 0.1)  # ✅ 修3：相對標準差，避免低價股找不到峰谷
+    _prom = max(np.std(prices) * 0.3, 0.1)  # [V] 修3：相對標準差,避免低價股找不到峰谷
     peaks, _ = find_peaks(prices, distance=3, prominence=_prom)
     valleys, _ = find_peaks(-prices, distance=3, prominence=_prom)
 
@@ -1922,7 +1922,7 @@ def predict_support_resistance_advanced(df, lookback_days=120, top_n=5, atr_mult
     ma60 = recent['Close'].rolling(window=60).mean().iloc[-1]
     candidates += [(ma8, 'ma8'), (ma20, 'ma20'), (ma60, 'ma60')]
 
-    boll = ta.volatility.BollingerBands(close=recent['Close'], n=20, ndev=2)  # ✅ 修1b：新版參數名
+    boll = ta.volatility.BollingerBands(close=recent['Close'], n=20, ndev=2)  # [V] 修1b：新版參數名
     try:
         b_up = boll.bollinger_hband().iloc[-1]
         b_mid = boll.bollinger_mavg().iloc[-1]
@@ -1955,7 +1955,7 @@ def predict_support_resistance_advanced(df, lookback_days=120, top_n=5, atr_mult
     candidate_list = sorted([(p, ','.join(set(tags))) for p, tags in rounded.items()],
                   key=lambda x: abs(x[0] - last_close))
 
-    # 若太少，補入近價百分比
+    # 若太少,補入近價百分比
     if len(candidate_list) < 6:
         for pct in [0.97, 0.98, 1.02, 1.03]:
             p = _round_price(last_close * pct, last_close)
@@ -1974,7 +1974,7 @@ def predict_support_resistance_advanced(df, lookback_days=120, top_n=5, atr_mult
         highb = price_level + tol
         touches_idx = np.where((recent['Close'] >= lowb) & (recent['Close'] <= highb))[0]
         touches = len(touches_idx)
-        if touches < min_touch:  # ✅ 修2：min_touch 參數實際生效，過濾觸碰不足的層級
+        if touches < min_touch:  # [V] 修2：min_touch 參數實際生效,過濾觸碰不足的層級
             continue
         days_since = len(recent) - 1 - touches_idx[-1] if touches > 0 else len(recent)
 
@@ -2004,7 +2004,7 @@ def predict_support_resistance_advanced(df, lookback_days=120, top_n=5, atr_mult
         else:
             vol_text = "成交量小"
         confluence_text = f"訊號重疊 {confluence} 個"
-        reasons_text = f"觸碰 {touches} 次，{confluence_text}，{vol_text}"
+        reasons_text = f"觸碰 {touches} 次,{confluence_text},{vol_text}"
 
         feats.append({
             'price': price_level,
@@ -2042,7 +2042,7 @@ def predict_support_resistance_advanced(df, lookback_days=120, top_n=5, atr_mult
 
     out_sorted = sorted(out, key=lambda x: x['probability'], reverse=True)
     top = out_sorted[:top_n]
-    return top, f"完成：共計 {len(feats)} 候選層級，回傳前 {len(top)} 個（以機率排序）"
+    return top, f"完成：共計 {len(feats)} 候選層級,回傳前 {len(top)} 個（以機率排序）"
 
 # 三問：偵測最近上升/下降波段強度、持續天數、回檔深度）
 def analyze_swing_trend(df_or_prices, window=5):
@@ -2057,7 +2057,7 @@ def analyze_swing_trend(df_or_prices, window=5):
     """
     import numpy as np
 
-    # 向後相容：若傳入 array，走舊的邏輯回傳 tuple
+    # 向後相容：若傳入 array,走舊的邏輯回傳 tuple
     if not hasattr(df_or_prices, 'columns'):
         prices = np.asarray(df_or_prices, dtype=float)
         n = len(prices)
@@ -2073,7 +2073,7 @@ def analyze_swing_trend(df_or_prices, window=5):
                 else: ss[i]=-(seg[lt]-seg[lp])/(seg[lp]+1e-9)*100; sd[i]=lt-lp
         return ss, sd   # tuple 向後相容
 
-    # 主路徑：傳入 DataFrame，新增欄位後回傳
+    # 主路徑：傳入 DataFrame,新增欄位後回傳
     df = df_or_prices.copy()
     prices_arr = df['Close'].values.flatten().astype(float)
     n = len(df)
@@ -2104,20 +2104,20 @@ def normalize_dividend_yield(raw_value):
     """
     殖利率標準化：yfinance 台股有時回傳小數(0.035)有時回傳百分比(3.5)
     統一輸出：百分比形式（如 3.5 代表 3.5%）
-    若結果明顯不合理（>30%）視為資料錯誤，回傳 None
+    若結果明顯不合理（>30%）視為資料錯誤,回傳 None
     """
     if raw_value is None: return None
     try:
         v = float(raw_value)
         result = round(v * 100, 4) if v < 1 else round(v, 4)  # 小數轉百分比
-        return result if 0 <= result <= 30 else None  # 合理範圍（0%合法，如槓桿ETF不配息）
+        return result if 0 <= result <= 30 else None  # 合理範圍（0%合法,如槓桿ETF不配息）
     except:
         return None
 
 def normalize_issue_shares(raw_shares):
     """
     流通股數標準化：統一轉換為「股」
-    台股最小上市公司約 5000 萬股，若 < 1000 萬視為千股單位需×1000
+    台股最小上市公司約 5000 萬股,若 < 1000 萬視為千股單位需×1000
     """
     if raw_shares is None: return None
     try:
@@ -2126,7 +2126,7 @@ def normalize_issue_shares(raw_shares):
         # 台股流通股數單位判斷：
         # FinMind 常見單位是「張（千股）」：矽格約30萬張 = 3億股
         # < 1_000_000（百萬）→ 張單位 → ×1000 轉為股
-        # >= 1_000_000 → 已是股，直接用
+        # >= 1_000_000 → 已是股,直接用
         if v < 1_000_000:
             v *= 1000
         return max(v, 50_000_000)  # 最少 5000 萬股
@@ -2135,8 +2135,8 @@ def normalize_issue_shares(raw_shares):
 
 def calc_turnover_rate(vol_today_k, issue_shares):
     """
-    換手率計算：單一入口，含完整驗證
-    vol_today_k: 當日成交量（千股單位，FinMind 標準）
+    換手率計算：單一入口,含完整驗證
+    vol_today_k: 當日成交量（千股單位,FinMind 標準）
     issue_shares: 流通股數（已標準化為「股」）
     回傳 (rate_pct, label, nature)
         rate_pct: 換手率%（float 或 None）
@@ -2152,7 +2152,7 @@ def calc_turnover_rate(vol_today_k, issue_shares):
         if rate > 100:
             return None, '換手率：資料異常（請以量比為主）', 'unknown'
         # 判斷性質
-        if   rate >= 50: nature, desc = 'distribution', f'🔴 異常高換手 {rate:.1f}%（主力急進出，注意風險）'
+        if   rate >= 50: nature, desc = 'distribution', f'🔴 異常高換手 {rate:.1f}%（主力急進出,注意風險）'
         elif rate >= 10: nature, desc = 'benign',       f'🟢 良性換手 {rate:.1f}%（主力積極布局）'
         elif rate >= 3:  nature, desc = 'benign',       f'🟢 正常換手 {rate:.1f}%（籌碼活絡）'
         elif rate >= 1:  nature, desc = 'normal',       f'🟡 低換手 {rate:.1f}%'
@@ -2163,7 +2163,7 @@ def calc_turnover_rate(vol_today_k, issue_shares):
 
 def calc_trailing_stop(df, close_now, support_price):
     """
-    移動停利計算：MA10/五日低/支撐取最高，但不超過現價99%
+    移動停利計算：MA10/五日低/支撐取最高,但不超過現價99%
     """
     try:
         ma10 = float(df['Close'].rolling(10).mean().iloc[-1]) if len(df) >= 10 else close_now * 0.95
@@ -2179,7 +2179,7 @@ def calc_trailing_stop(df, close_now, support_price):
 def calc_rsi_rank(rsi_series, rsi_now):
     """
     RSI 位階：今天RSI在近60日分佈的百分位
-    含一致性驗證：若RSI值和位階矛盾，強制修正
+    含一致性驗證：若RSI值和位階矛盾,強制修正
     """
     try:
         arr = rsi_series.dropna().values
@@ -2202,7 +2202,7 @@ def validate_m_neckline(neckline_price, current_price):
 
 def calc_health_score(h_trend, h_chip, h_vol, h_risk, h_major, buy_sell_status):
     """
-    個股健康度：加權計算，且連動主要判斷結果
+    個股健康度：加權計算,且連動主要判斷結果
     轉弱/減碼/出貨時上限 50
     """
     total = int(h_trend*0.30 + h_chip*0.20 + h_vol*0.20 + h_risk*0.15 + h_major*0.15)
@@ -2238,19 +2238,19 @@ def analyze_stock(df, best_params, days_back, symbol, stock_name, results_df, fi
 
     clear_output(wait=True)
 
-    # ✅ 防止連跑時污染原始 DataFrame（每次分析獨立複製）
+    # [V] 防止連跑時污染原始 DataFrame（每次分析獨立複製）
     df = df.copy()
 
-    # ── 批次安全：_safe_sym / _tmp 在函數最頂端定義，確保 savefig 可用 ──
+    # ── 批次安全：_safe_sym / _tmp 在函數最頂端定義,確保 savefig 可用 ──
     _safe_sym = symbol.replace('.TW','').replace('/','_').replace('\\','_')
     _tmp = lambda n: f'/content/latest_signal_{_safe_sym}_{n}.png'
 
     # ── 安全初始化：所有在函數前段使用、後段才賦值的變數 ──
-    # 確保無論任何路徑都有預設值，避免 UnboundLocalError
+    # 確保無論任何路徑都有預設值,避免 UnboundLocalError
     _turnover_rate      = None
     _turnover_label     = '換手率：計算中'
     _turnover_nature    = 'normal'
-    # ⚠️ 換手率由後方 calc_turnover 段統一計算，此處僅初始化
+    # ⚠️ 換手率由後方 calc_turnover 段統一計算,此處僅初始化
     m_neckline_broken   = False   # M頭頸線是否跌破（M型態分析前的安全預設）
     _today_addon        = False   # [v31] L3_AddOn 加碼訊號旗標
     _addon_msg          = ''      # [v31] L3_AddOn 推播文字
@@ -2265,7 +2265,7 @@ def analyze_stock(df, best_params, days_back, symbol, stock_name, results_df, fi
     rsi_sell = SWING_CFG['rsi_sell']
     ma_short = int(best_params.get('MA_short', 8))
     ma_long  = int(best_params.get('MA_long',  10))
-    # 保留 best_params 的 MA 設定用於均線顯示，RSI/訊號統一用 SWING_CFG
+    # 保留 best_params 的 MA 設定用於均線顯示,RSI/訊號統一用 SWING_CFG
 
     # 技術指標計算
     close = df['Close'].squeeze()
@@ -2308,8 +2308,8 @@ def analyze_stock(df, best_params, days_back, symbol, stock_name, results_df, fi
             ).adx()
         except:
             df['ADX'] = 25  # 預設值（假設有趨勢）
-    df['_Trend_Strong'] = df['ADX'] > 20  # ADX>20 = 有趨勢，允許交易
-    # ── ATR（平均真實範圍，用於動態停損計算）── [v31 新增]
+    df['_Trend_Strong'] = df['ADX'] > 20  # ADX>20 = 有趨勢,允許交易
+    # ── ATR（平均真實範圍,用於動態停損計算）── [v31 新增]
     try:
         _atr_ind = ta.volatility.AverageTrueRange(
             high=df['High'], low=df['Low'], close=df['Close'].squeeze(), n=14)
@@ -2328,7 +2328,7 @@ def analyze_stock(df, best_params, days_back, symbol, stock_name, results_df, fi
     # 3選2：RSI / MACD / MA 三項中 >=2 成立
     # RSI 保護：只排除極端超買(>70)時的買訊、極端超賣(<30)時的賣訊
     # RSI 條件維持原始三選二邏輯（已驗證穩健）
-    # ADX 震盪市過濾在 L2_Buy 層處理，不改動基礎買進條件
+    # ADX 震盪市過濾在 L2_Buy 層處理,不改動基礎買進條件
     buy_conditions = [
         df['RSI'] < rsi_buy,
         df['MACD'] > df['MACD_Signal'],
@@ -2343,7 +2343,7 @@ def analyze_stock(df, best_params, days_back, symbol, stock_name, results_df, fi
     df['Sell_Signal'] = (np.sum(sell_conditions, axis=0) >= 2) & (df['RSI'] > 30)
 
     # ── 三層訊號架構（搭配趨勢解讀）──
-    # 滾動趨勢斜率（正規化，20天回望）
+    # 滾動趨勢斜率（正規化,20天回望）
     _lbk = 20
     _slopes = []
     for _i in range(len(df)):
@@ -2365,7 +2365,7 @@ def analyze_stock(df, best_params, days_back, symbol, stock_name, results_df, fi
     df['_Vol_MA20']  = df['Volume'].rolling(20).mean()
     df['_Vol_Ratio'] = df['Volume'] / (df['_Vol_MA20'] + 1e-9)
 
-    # L1：純技術訊號（即 Buy_Signal，保留全部）
+    # L1：純技術訊號（即 Buy_Signal,保留全部）
     df['L1_Buy']  = df['Buy_Signal'].copy()
     df['L1_Sell'] = df['Sell_Signal'].copy()
 
@@ -2390,7 +2390,7 @@ def analyze_stock(df, best_params, days_back, symbol, stock_name, results_df, fi
     _wave_ok = df['Swing_Strength'] > SWING_CFG['swing_strength_min'] if 'Swing_Strength' in df.columns else True
     df['L2_Buy']  = (_l2b_low | _l2b_pull) & _trend_ok & _wave_ok
 
-    # [v31 修正B] L2_Sell 放寬：連3天→連2天 OR MACD死叉首日，relpos 0.6→0.5，sell_rsi_min 40→30
+    # [v31 修正B] L2_Sell 放寬：連3天→連2天 OR MACD死叉首日,relpos 0.6→0.5,sell_rsi_min 40→30
     _slope_dn2   = (df['_Slope_norm'] < -0.0001) & (df['_Slope_norm'].shift(1) < 0)
     _macd_xdn    = (df['MACD'] < df['MACD_Signal']) & (df['MACD'].shift(1) >= df['MACD_Signal'].shift(1))
     df['L2_Sell'] = (df['L1_Sell'] & (_slope_dn2 | _macd_xdn) &
@@ -2414,7 +2414,7 @@ def analyze_stock(df, best_params, days_back, symbol, stock_name, results_df, fi
     df['L3_Sell'] = df['L3_Sell'] & ~_strong_momentum
 
     # 修正7：強勢保護期間允許分批加碼訊號
-    # 飆股 RSI>70 守MA5 時，若量能放大（量比≥1.5）且創近20日新高 → 加碼訊號
+    # 飆股 RSI>70 守MA5 時,若量能放大（量比≥1.5）且創近20日新高 → 加碼訊號
     _new_high_20d = df['Close'] >= df['Close'].rolling(20).max().shift(1)
     _add_signal   = _strong_momentum & (df['_Vol_Ratio'] >= SWING_CFG['vol_ratio_addon']) & _new_high_20d
     df['L3_AddOn'] = _add_signal  # [v31 修正D] 強勢加碼訊號（正式輸出）
@@ -2445,17 +2445,17 @@ def analyze_stock(df, best_params, days_back, symbol, stock_name, results_df, fi
 
     # 買點賣點標記位置
     # ── 三層訊號圖示（L1淡色小△ / L2實心中▲ / L3大★）──
-    # L1：淡色半透明小三角（背景參考，趨勢未確認）
+    # L1：淡色半透明小三角（背景參考,趨勢未確認）
     ax1.plot(df[df['L1_Buy']].index,  df['Close'][df['L1_Buy']],  '^',
              color='red',   markersize=6, alpha=0.25, label='L1 買點苗頭（趨勢未確認）')
     ax1.plot(df[df['L1_Sell']].index, df['Close'][df['L1_Sell']], 'v',
              color='green', markersize=6, alpha=0.25, label='L1 賣點苗頭（趨勢未確認）')
-    # L2：實心中等箭頭（趨勢確認，可開始注意）
+    # L2：實心中等箭頭（趨勢確認,可開始注意）
     ax1.plot(df[df['L2_Buy']].index,  df['Close'][df['L2_Buy']],  '^',
              color='red',   markersize=11, alpha=0.75, label='L2 △趨勢確認買點')
     ax1.plot(df[df['L2_Sell']].index, df['Close'][df['L2_Sell']], 'v',
              color='green', markersize=11, alpha=0.75, label='L2 ▽趨勢確認賣點')
-    # L3：黃色大星星（量價趨勢三合一，最佳進場）
+    # L3：黃色大星星（量價趨勢三合一,最佳進場）
     ax1.scatter(df[df['L3_Buy']].index,  df['Close'][df['L3_Buy']],
                 marker='*', color='red', s=320, zorder=10,
                 edgecolors='darkred', linewidths=1.5, label='L3 ★最佳買點（量價趨勢齊）')
@@ -2559,7 +2559,7 @@ def analyze_stock(df, best_params, days_back, symbol, stock_name, results_df, fi
     target_price = current_price * (1 + expected_rebound_gain / 100)
 
     rebound_info = (
-        f"📈 預估反彈可持續約 {expected_rebound_days} 天，"
+        f"📈 預估反彈可持續約 {expected_rebound_days} 天,"
         f"潛在漲幅約 {expected_rebound_gain:.1f}%（目標價約 {target_price:.2f}）"
     )
 
@@ -2750,15 +2750,15 @@ def analyze_stock(df, best_params, days_back, symbol, stock_name, results_df, fi
     _last_l3_buy_price = float(df['Close'][df['L3_Buy']].iloc[-1])  if _l3_buy_dates  else None
     _last_l3_sell_price= float(df['Close'][df['L3_Sell']].iloc[-1]) if _l3_sell_dates else None
 
-    # ── 強勢股保護狀態判斷（優先於賣訊，前置檢查）──
+    # ── 強勢股保護狀態判斷（優先於賣訊,前置檢查）──
     _today_strong   = bool(df['_Strong_Momentum'].iloc[-1])  # 今日超買但強勢
     _today_weakening = bool(df['_Weakening'].iloc[-1])        # 今日超買但轉弱
 
     # 修G：買進訊號前置換手警示旗標
     _buy_turnover_warn = (
-        f'\n⚠️ 注意：換手率偏空（{_turnover_label[:20]}），買進前確認量能方向'
+        f'\n⚠️ 注意：換手率偏空（{_turnover_label[:20]}）,買進前確認量能方向'
         if _turnover_nature == 'warning' else
-        f'\n⚠️ 注意：主力換手異常，謹慎操作'
+        f'\n⚠️ 注意：主力換手異常,謹慎操作'
         if _turnover_nature == 'distribution' else ''
     )
 
@@ -2767,9 +2767,9 @@ def analyze_stock(df, best_params, days_back, symbol, stock_name, results_df, fi
         _today_addon = True
         _addon_msg = (
             f"🚀【加碼訊號 L3_AddOn】\n"
-            f"RSI 超買（{float(df['RSI'].iloc[-1]):.0f}）守穩 MA5，放量創20日新高\n"
+            f"RSI 超買（{float(df['RSI'].iloc[-1]):.0f}）守穩 MA5,放量創20日新高\n"
             f"量比：{float(df['_Vol_Ratio'].iloc[-1]):.2f}x  MA5：{float(df['MA5'].iloc[-1]):.2f}\n"
-            f"👉 可考慮加碼 30~50%，停損設於 MA5 下方（動態跟蹤）"
+            f"👉 可考慮加碼 30~50%,停損設於 MA5 下方（動態跟蹤）"
         )
     else:
         _today_addon = False
@@ -2777,40 +2777,40 @@ def analyze_stock(df, best_params, days_back, symbol, stock_name, results_df, fi
 
     if df['L3_Buy'].iloc[-1]:
         _signal_strength = '🔴▲ L3 最佳買點'
-        _signal_action   = (f'量價趨勢全部到位，今日為最佳進場機會。\n'
-                            f'👉 建議：積極佈局（進場價 {buy_price:.2f}，停損 {buy_price*0.97:.2f}）'
+        _signal_action   = (f'量價趨勢全部到位,今日為最佳進場機會。\n'
+                            f'👉 建議：積極佈局（進場價 {buy_price:.2f},停損 {buy_price*0.97:.2f}）'
                             + _buy_turnover_warn)
-        buy_sell_status  = '🟢【強力買進】L3 訊號出現，量價趨勢齊備'
+        buy_sell_status  = '🟢【強力買進】L3 訊號出現,量價趨勢齊備'
     elif df['L2_Buy'].iloc[-1]:
         _signal_strength = '🟢▲ L2 趨勢確認買點'
-        _signal_action   = (f'趨勢向上 + 位於近期低位，可開始分批佈局。\n'
+        _signal_action   = (f'趨勢向上 + 位於近期低位,可開始分批佈局。\n'
                             f'👉 建議：分批少量試水（進場價 {buy_price:.2f}）'
                             + _buy_turnover_warn)
-        buy_sell_status  = '🟢【建議買進】L2 趨勢確認訊號，可考慮分批進場'
+        buy_sell_status  = '🟢【建議買進】L2 趨勢確認訊號,可考慮分批進場'
     elif df['L1_Buy'].iloc[-1]:
         _signal_strength = '🔵△ L1 有買進苗頭'
-        _signal_action   = '技術指標出現轉折，但趨勢尚未確認。\n👉 建議：繼續觀望，等 L2 訊號出現再進場'
-        buy_sell_status  = '🔵【留意】L1 技術訊號，趨勢尚未確認，請等 L2 確認後再進場'
+        _signal_action   = '技術指標出現轉折,但趨勢尚未確認。\n👉 建議：繼續觀望,等 L2 訊號出現再進場'
+        buy_sell_status  = '🔵【留意】L1 技術訊號,趨勢尚未確認,請等 L2 確認後再進場'
     elif _today_strong and not df['L3_Buy'].iloc[-1] and not df['L2_Buy'].iloc[-1]:
         # ★ 強勢股保護：RSI>70 但股價站穩 MA5
-        # 例外：換手率過高且跌破 MA5 → 判定主力出貨，強制 L2 賣出（覆蓋保護）
+        # 例外：換手率過高且跌破 MA5 → 判定主力出貨,強制 L2 賣出（覆蓋保護）
         # ── D方案動態停損（強勢股保護專用）──
-        # = max(支撐, MA10, 近五日最低*0.99)  → 貼近股價，不用固定%
+        # = max(支撐, MA10, 近五日最低*0.99)  → 貼近股價,不用固定%
         # + max with 進場成本*0.92（絕對防線）  → 防動態停損太低
         _close_now   = float(df['Close'].iloc[-1])
         _ma5_val     = float(df['MA5'].iloc[-1])
         _ma10_val    = float(df['MA10'].iloc[-1]) if 'MA10' in df.columns and not pd.isna(df['MA10'].iloc[-1]) else _close_now * 0.97
         _five_d_low  = float(df['Close'].iloc[-5:].min()) if len(df) >= 5 else _close_now * 0.97
-        # support_price 在後方才計算，此處用60日最低價代替
+        # support_price 在後方才計算,此處用60日最低價代替
         _support_proxy = float(df['Low'].rolling(60, min_periods=10).min().iloc[-1])
         _trail_stop = calc_trailing_stop(df, _close_now, _support_proxy)
         if _turnover_nature == 'distribution':
-            # 主力出貨：高換手 + 跌破 MA5 → 強制 L2 賣出，不觸發保護
+            # 主力出貨：高換手 + 跌破 MA5 → 強制 L2 賣出,不觸發保護
             _signal_strength = '🚨 主力出貨警告'
-            _signal_action   = (f'換手率超高（{_turnover_rate:.1f}%）且股價跌破 MA5（{_ma5_val:.2f}），\n'
+            _signal_action   = (f'換手率超高（{_turnover_rate:.1f}%）且股價跌破 MA5（{_ma5_val:.2f}）,\n'
                                 f'判定主力出貨！強制解除強勢股保護。\n'
                                 f'👉 立即執行 L2 減碼紀律（參考賣出價 {sell_price:.2f}）')
-            buy_sell_status  = f'🚨【主力出貨】高換手跌破 MA5，強制 L2 賣出，立即減碼'
+            buy_sell_status  = f'🚨【主力出貨】高換手跌破 MA5,強制 L2 賣出,立即減碼'
         else:
             # T2：M頭頸線實體跌破 → 強制覆蓋強勢保護
             if m_neckline_broken:
@@ -2818,19 +2818,19 @@ def analyze_stock(df, best_params, days_back, symbol, stock_name, results_df, fi
                 _signal_strength = '🚨 M頭破位警告'
                 _signal_action   = (f'M型態頸線（{_m_nl_val:.2f}）已實體跌破 1% 以上！\n'
                                     f'強勢股保護強制解除。\n'
-                                    f'👉 執行防禦性減碼，參考賣出價 {sell_price:.2f}')
-                buy_sell_status  = '🚨【M頭破位】頸線跌破，防禦性減碼，強勢保護已解除'
+                                    f'👉 執行防禦性減碼,參考賣出價 {sell_price:.2f}')
+                buy_sell_status  = '🚨【M頭破位】頸線跌破,防禦性減碼,強勢保護已解除'
             else:
-                # 正常強勢保護：守穩 MA5，維持移動停利
+                # 正常強勢保護：守穩 MA5,維持移動停利
                 _signal_strength = '🚀 超買強勢保護中' + (' + 加碼機會' if _today_addon else '')
-            _signal_action   = (f'RSI 超買（{recent_rsi:.0f}）但股價站穩 MA5，動能仍強。\n'
+            _signal_action   = (f'RSI 超買（{recent_rsi:.0f}）但股價站穩 MA5,動能仍強。\n'
                                 f'換手狀態：{_turnover_label}\n'
                                 f'👉 勿手動減碼！動態停損線：{_trail_stop:.2f}\n'
                                 f'   ＝ max（60日低{_support_proxy:.2f}, MA10 {_ma10_val:.2f}, 五日低 {_five_d_low:.2f}×0.99）\n'
                                 f'   跌破停損線 或 換手率暴增 再評估減碼')
-            buy_sell_status  = f'🚀【強勢股保護】超買守穩 MA5，動態停損 {_trail_stop:.2f}（MA10/五日低/支撐取最高）'
+            buy_sell_status  = f'🚀【強勢股保護】超買守穩 MA5,動態停損 {_trail_stop:.2f}（MA10/五日低/支撐取最高）'
     elif _today_weakening and not df['L3_Buy'].iloc[-1] and not df['L2_Buy'].iloc[-1]:
-        # ★ 動能轉弱：RSI>70 且股價跌破 MA5，解除保護，執行 L1 減碼紀律
+        # ★ 動能轉弱：RSI>70 且股價跌破 MA5,解除保護,執行 L1 減碼紀律
         _ma5_val = float(df['MA5'].iloc[-1])
         if _turnover_nature == 'distribution':
             # 同時出現主力出貨：升級為強制 L2
@@ -2838,41 +2838,41 @@ def analyze_stock(df, best_params, days_back, symbol, stock_name, results_df, fi
             _signal_action   = (f'RSI 超買（{recent_rsi:.0f}）+ 跌破 MA5 + {_turnover_label}\n'
                                 f'雙重警訊！主力大量出貨中。\n'
                                 f'👉 強制 L2 減碼紀律：立即分批出場（參考賣出價 {sell_price:.2f}）')
-            buy_sell_status  = f'🚨【主力出貨+轉弱】高換手跌破MA5，強制 L2 減碼，優先保護獲利'
+            buy_sell_status  = f'🚨【主力出貨+轉弱】高換手跌破MA5,強制 L2 減碼,優先保護獲利'
         else:
-            _signal_strength = '⚠️ 動能轉弱，執行減碼'
-            _signal_action   = (f'RSI 超買（{recent_rsi:.0f}）且股價跌破 MA5（{_ma5_val:.2f}），\n'
+            _signal_strength = '⚠️ 動能轉弱,執行減碼'
+            _signal_action   = (f'RSI 超買（{recent_rsi:.0f}）且股價跌破 MA5（{_ma5_val:.2f}）,\n'
                                 f'換手狀態：{_turnover_label}\n'
                                 f'動能開始轉弱。\n'
                                 f'👉 執行 L1 減碼紀律：分批出場（參考賣出價 {sell_price:.2f}）')
-            buy_sell_status  = f'⚠️【動能轉弱】RSI 超買且跌破 MA5，解除強勢保護，可依 L1 紀律減碼'
+            buy_sell_status  = f'⚠️【動能轉弱】RSI 超買且跌破 MA5,解除強勢保護,可依 L1 紀律減碼'
     elif df['L3_Sell'].iloc[-1]:
         _signal_strength = '🟢▽ L3 最佳賣點'
-        _signal_action   = f'量價趨勢確認回落，今日為最佳出場機會。\n👉 建議：積極減碼或停損（參考賣出價 {sell_price:.2f}）'
-        buy_sell_status  = '🔴【強力賣出】L3 賣出訊號出現，建議減碼或停損'
+        _signal_action   = f'量價趨勢確認回落,今日為最佳出場機會。\n👉 建議：積極減碼或停損（參考賣出價 {sell_price:.2f}）'
+        buy_sell_status  = '🔴【強力賣出】L3 賣出訊號出現,建議減碼或停損'
     elif df['L2_Sell'].iloc[-1]:
         _signal_strength = '🟡▽ L2 趨勢確認賣點'
-        _signal_action   = f'趨勢向下 + 位於近期高位，可開始分批減碼。\n👉 建議：分批少量出場（參考賣出價 {sell_price:.2f}）'
+        _signal_action   = f'趨勢向下 + 位於近期高位,可開始分批減碼。\n👉 建議：分批少量出場（參考賣出價 {sell_price:.2f}）'
         buy_sell_status  = '🟠【建議賣出】L2 趨勢確認賣出訊號'
     elif df['L1_Sell'].iloc[-1]:
         _signal_strength = '🟡▽ L1 有賣出苗頭'
-        _signal_action   = '技術指標出現回落跡象，但趨勢尚未確認。\n👉 建議：留意持股，等 L2 訊號再決定出場'
-        buy_sell_status  = '🟡【觀望偏空】L1 賣出訊號，趨勢尚未確認'
+        _signal_action   = '技術指標出現回落跡象,但趨勢尚未確認。\n👉 建議：留意持股,等 L2 訊號再決定出場'
+        buy_sell_status  = '🟡【觀望偏空】L1 賣出訊號,趨勢尚未確認'
     else:
         _l3_ago = (pd.Timestamp.today() - pd.Timestamp(_last_l3_buy)).days if _last_l3_buy != '無' else 999
         if _l3_ago <= 10:
             _signal_strength = f'⚪ 觀望'
-            _signal_action   = f'L3買點出現於{_l3_ago}天前，訊號已回落。\n👉 建議：等待下次訊號，暫不追價'
-            buy_sell_status  = f'🟡【觀望】L3買點出現於{_l3_ago}天前，目前訊號回落，等待下一次確認'
+            _signal_action   = f'L3買點出現於{_l3_ago}天前,訊號已回落。\n👉 建議：等待下次訊號,暫不追價'
+            buy_sell_status  = f'🟡【觀望】L3買點出現於{_l3_ago}天前,目前訊號回落,等待下一次確認'
         else:
             _signal_strength = '⚪ 觀望'
-            _signal_action   = '目前無明確買賣訊號，建議持幣等待。\n👉 建議：觀望，等待訊號出現'
-            buy_sell_status  = '🟡【觀望】L層訊號尚未觸發，以多因子評分為參考'
+            _signal_action   = '目前無明確買賣訊號,建議持幣等待。\n👉 建議：觀望,等待訊號出現'
+            buy_sell_status  = '🟡【觀望】L層訊號尚未觸發,以多因子評分為參考'
 
     # 短中長線文字判斷
     short_term_signal = "買進" if df['Combined_Buy'].iloc[-1] else "賣出" if df['Combined_Sell'].iloc[-1] else "觀望"
     long_term_signal = "買進" if recent_trend == "上升" else "賣出"
-    # ETF 判斷：台股ETF代號通常為 6 碼且含 '00' 開頭，或為 '0' 開頭
+    # ETF 判斷：台股ETF代號通常為 6 碼且含 '00' 開頭,或為 '0' 開頭
     _is_etf = bool(re.search(r'^00[0-9A-Z]{3,4}$', str(symbol).replace('.TW','')))
     if _is_etf:
         # ETF 用 MA20 當支撐（比收盤價 * 0.98 更有意義）
@@ -2894,11 +2894,11 @@ def analyze_stock(df, best_params, days_back, symbol, stock_name, results_df, fi
 
     # RSI 建議
     if recent_rsi < 40:
-        rsi_status, rsi_suggestion = "賣超區", "可能超跌，留意反彈機會"
+        rsi_status, rsi_suggestion = "賣超區", "可能超跌,留意反彈機會"
     elif recent_rsi > 70:
-        rsi_status, rsi_suggestion = "買超區", "市場過熱，留意回檔風險"
+        rsi_status, rsi_suggestion = "買超區", "市場過熱,留意回檔風險"
     else:
-        rsi_status, rsi_suggestion = "正常區", "市場中性，觀望為宜"
+        rsi_status, rsi_suggestion = "正常區", "市場中性,觀望為宜"
 
 
 # === 三角收斂判斷（含上升／下降／對稱＋放量／假突破） ===
@@ -2928,7 +2928,7 @@ def analyze_stock(df, best_params, days_back, symbol, stock_name, results_df, fi
       else:
         threshold = price_mean * 0.0020   # 高價股放寬（0.2%）
 
-      threshold = max(threshold, 0.05)  # 最小閾值 0.05 元，防止過小誤差放大
+      threshold = max(threshold, 0.05)  # 最小閾值 0.05 元,防止過小誤差放大
 
 
 
@@ -2970,12 +2970,12 @@ def analyze_stock(df, best_params, days_back, symbol, stock_name, results_df, fi
 
     # === 對稱三角形 ===
       if slope_high < -threshold and slope_low > threshold:
-        triangle_text = "📐 三角形收斂：對稱\n👉 整理型態，突破方向需觀察量能"
+        triangle_text = "📐 三角形收斂：對稱\n👉 整理型態,突破方向需觀察量能"
 
         if is_bullish_breakout(prices, current_price, current_volume, upper_line_value, volume_baseline):
-            breakout_msg = "✅ 多頭發動確認（三角收斂）→ 突破上軌＋放量＋創新高＋收紅"
+            breakout_msg = "[V] 多頭發動確認（三角收斂）→ 突破上軌＋放量＋創新高＋收紅"
         elif is_bearish_breakdown(prices, current_price, current_volume, lower_line_value, volume_baseline):
-            breakout_msg = "❌ 空頭發動確認（三角收斂）→ 跌破下軌＋放量＋創新低＋收黑"
+            breakout_msg = "[X] 空頭發動確認（三角收斂）→ 跌破下軌＋放量＋創新低＋收黑"
         elif current_price > upper_line_value and current_volume < 1.2 * volume_baseline:
             breakout_msg = "⚠️ 向上突破但量能不足 → 小心假突破"
         elif current_price < lower_line_value and current_volume < 1.2 * volume_baseline:
@@ -2987,30 +2987,30 @@ def analyze_stock(df, best_params, days_back, symbol, stock_name, results_df, fi
 
     # === 上升三角形 ===
       elif abs(slope_high) < threshold and slope_low > threshold:
-        triangle_text = "📐 三角形收斂：上升\n👉 偏多頭，若突破上軌，漲勢可望延續"
+        triangle_text = "📐 三角形收斂：上升\n👉 偏多頭,若突破上軌,漲勢可望延續"
 
         if is_bullish_breakout(prices, current_price, current_volume, upper_line_value, volume_baseline):
-            breakout_msg = "✅ 上升三角形突破 → 上軌放量＋創高＋收紅"
+            breakout_msg = "[V] 上升三角形突破 → 上軌放量＋創高＋收紅"
         elif is_bearish_breakdown(prices, current_price, current_volume, lower_line_value, volume_baseline):
-            breakout_msg = "❌ 上升三角形失敗 → 反向跌破下軌＋放量＋收黑"
+            breakout_msg = "[X] 上升三角形失敗 → 反向跌破下軌＋放量＋收黑"
 
     # === 下降三角形 ===
       elif slope_high < -threshold and abs(slope_low) < threshold:
-        triangle_text = "📐 三角形收斂：下降\n👉 偏空頭，若跌破下軌，跌勢可能擴大"
+        triangle_text = "📐 三角形收斂：下降\n👉 偏空頭,若跌破下軌,跌勢可能擴大"
 
         if is_bearish_breakdown(prices, current_price, current_volume, lower_line_value, volume_baseline):
-            breakout_msg = "❌ 下降三角形跌破 → 放量跌破下軌＋創新低＋收黑"
+            breakout_msg = "[X] 下降三角形跌破 → 放量跌破下軌＋創新低＋收黑"
         elif is_bullish_breakout(prices, current_price, current_volume, upper_line_value, volume_baseline):
-            breakout_msg = "✅ 下降三角形失敗 → 向上突破＋放量＋收紅"
+            breakout_msg = "[V] 下降三角形失敗 → 向上突破＋放量＋收紅"
 
-    # 若有突破訊息，加到文字中
+    # 若有突破訊息,加到文字中
       if breakout_msg:
         triangle_text += f"\n{breakout_msg}"
 
 
 
     # 趨勢轉換文字
-    recent_trend_text = "❌ 最近趨勢：無明顯轉換"
+    recent_trend_text = "[X] 最近趨勢：無明顯轉換"
     if trend_change_idx:
         last_idx = trend_change_idx[-1]
         last_date = pd.to_datetime(dates[last_idx])
@@ -3022,9 +3022,9 @@ def analyze_stock(df, best_params, days_back, symbol, stock_name, results_df, fi
     # 潛在轉向警示
     upcoming_trend_warning = ""
     if (recent_ma_diff < 0) and (recent_macd_diff < 0) and (recent_rsi > 60):
-        upcoming_trend_warning = "⚠️ 潛在警示：短期可能由多轉空，請留意反轉訊號。"
+        upcoming_trend_warning = "⚠️ 潛在警示：短期可能由多轉空,請留意反轉訊號。"
     elif (recent_ma_diff > 0) and (recent_macd_diff > 0) and (recent_rsi < 40):
-        upcoming_trend_warning = "⚠️ 潛在警示：短期可能由空轉多，請留意反轉訊號。"
+        upcoming_trend_warning = "⚠️ 潛在警示：短期可能由空轉多,請留意反轉訊號。"
 
     # W 型態分析（呼叫外部函數）
     current_price = float(prices[-1])
@@ -3055,7 +3055,7 @@ def analyze_stock(df, best_params, days_back, symbol, stock_name, results_df, fi
       rsi_at_breakout = df['RSI'].iloc[breakout_idx]
 
     summary_w_section = f"\n📊 W 型態分析補充：\n{summary_w}\n" if breakout_date else f"\n📊 W 型態分析補充：\n⚠️ {summary_w}\n"
-    w_decision_text = "✅ 判斷：已有效突破頸線 → 建議做多或佈局觀察" if breakout_date else "❌ 判斷：尚未有效突破頸線 → 暫不建議進場，持續觀察"
+    w_decision_text = "[V] 判斷：已有效突破頸線 → 建議做多或佈局觀察" if breakout_date else "[X] 判斷：尚未有效突破頸線 → 暫不建議進場,持續觀察"
 
     # 價格差異百分比
     price_diff_pct = (current_price - w_neckline_price) / w_neckline_price * 100 if w_neckline_price else 0
@@ -3071,18 +3071,18 @@ def analyze_stock(df, best_params, days_back, symbol, stock_name, results_df, fi
       breakout_volume > avg_volume_before * 1.2
     )
 
-    # ✅ 此處直接使用前面計算過的 ma_trend_bullish
+    # [V] 此處直接使用前面計算過的 ma_trend_bullish
 
     # 投資建議邏輯
     if breakout_date:
       if price_diff_pct > 30 and rsi_at_breakout > 70:
-        advice = f"⚠️ 價格已高於頸線 {price_diff_pct:.1f}% 且 RSI 超買 ({rsi_at_breakout:.1f})，建議分批獲利了結，嚴格設停損。"
+        advice = f"⚠️ 價格已高於頸線 {price_diff_pct:.1f}% 且 RSI 超買 ({rsi_at_breakout:.1f}),建議分批獲利了結,嚴格設停損。"
       elif volume_increase and ma_trend_bullish and rsi_at_breakout > 50:
-        advice = "✅ 趨勢健康且成交量放大，建議持有或分批加碼，持續追蹤風險。"
+        advice = "[V] 趨勢健康且成交量放大,建議持有或分批加碼,持續追蹤風險。"
       else:
-        advice = "🔍 趨勢尚可，建議觀察，設好停損點保護資金。"
+        advice = "🔍 趨勢尚可,建議觀察,設好停損點保護資金。"
     else:
-      advice = "❌ 尚未突破頸線，暫時不建議進場，持續觀察。"
+      advice = "[X] 尚未突破頸線,暫時不建議進場,持續觀察。"
 
 
 
@@ -3123,13 +3123,13 @@ def analyze_stock(df, best_params, days_back, symbol, stock_name, results_df, fi
     extra_note = ""
     if breakout_date:
         if retest_ok and attack_wave:
-          extra_note = "📈 突破後有回測頸線成功，並出現攻擊波段（放量上漲），多頭較強，續漲可期。"
+          extra_note = "📈 突破後有回測頸線成功,並出現攻擊波段（放量上漲）,多頭較強,續漲可期。"
         elif retest_ok:
-          extra_note = "🔍 突破後有回測頸線，但未見明顯攻擊波段，後續仍需觀察量能是否跟進。"
+          extra_note = "🔍 突破後有回測頸線,但未見明顯攻擊波段,後續仍需觀察量能是否跟進。"
         elif attack_wave:
-          extra_note = "⚠️ 雖然未回測頸線，但直接放量上攻，屬強勢股走法，但追高風險較高。"
+          extra_note = "⚠️ 雖然未回測頸線,但直接放量上攻,屬強勢股走法,但追高風險較高。"
         else:
-          extra_note = "⚠️ 突破後未回測頸線也未見放量攻擊，需警惕假突破風險。"
+          extra_note = "⚠️ 突破後未回測頸線也未見放量攻擊,需警惕假突破風險。"
 
         advice += f"\n📌 W 型態後續觀察：{extra_note}"
 
@@ -3163,7 +3163,7 @@ def analyze_stock(df, best_params, days_back, symbol, stock_name, results_df, fi
     except: pass
 
     # 方法2：用股本估算（流通股數 = 股本億元 × 10000萬 ÷ 10元面額）
-    # FinMind trading_volume 單位是「千股」，需×1000 轉為股
+    # FinMind trading_volume 單位是「千股」,需×1000 轉為股
     _vol_in_shares = _vol_today * 1000  # 千股→股
 
     # 統一換手率計算（單一入口）
@@ -3188,16 +3188,16 @@ def analyze_stock(df, best_params, days_back, symbol, stock_name, results_df, fi
 
         # ── 換手率異常定義基準 ──
         # 台股一般股：正常 0.5~3%；活躍 3~8%；異常高 >10%
-        # 異常判斷同時結合 MA5 位置：守住=良性換手，跌破=主力出貨
+        # 異常判斷同時結合 MA5 位置：守住=良性換手,跌破=主力出貨
         # 近20日平均換手率作為個股自身基準（避免大型股與小型股標準混用）
-        # ── 量比計算（今日量 ÷ 20日均量，不依賴流通股數，永遠有效）──
+        # ── 量比計算（今日量 ÷ 20日均量,不依賴流通股數,永遠有效）──
         try:
             _vol_ma20_val = float(df['Volume'].rolling(20, min_periods=5).mean().iloc[-1])
             _vol_ratio_raw = float(df['Volume'].iloc[-1]) / max(_vol_ma20_val, 1)
         except:
             _vol_ratio_raw = 1.0
 
-        # ── 換手率 vs 均換手率（有流通股數時才計算，否則用量比替代）──
+        # ── 換手率 vs 均換手率（有流通股數時才計算,否則用量比替代）──
         if _issue_shares and _issue_shares > 0:
             try:
                 _hist_vol  = df['Volume'].iloc[-20:].values * 1000  # 千股→股
@@ -3208,16 +3208,16 @@ def analyze_stock(df, best_params, days_back, symbol, stock_name, results_df, fi
                 _avg_turn_20d = _turnover_rate
                 _turn_vs_avg  = _vol_ratio_raw  # 備援用量比
         else:
-            # ✅ 備援模式：無流通股數時，_turn_vs_avg 改用真實量比
+            # [V] 備援模式：無流通股數時,_turn_vs_avg 改用真實量比
             _avg_turn_20d = None
             _turn_vs_avg  = _vol_ratio_raw
         # 相對倍數：今日換手/量能 vs 近20日均值
 
         if _turnover_rate >= 10:
             if _price_above_ma5:
-                _turnover_label = (f'✅ 良性換手 {_turnover_rate:.1f}%（真實換手率）'
+                _turnover_label = (f'[V] 良性換手 {_turnover_rate:.1f}%（真實換手率）'
                                    f'｜量比 {_turn_vs_avg:.1f}x（今日量能是20日均量的{_turn_vs_avg:.1f}倍）'
-                                   f'｜高換手守 MA5 → 主力接貨，籌碼轉多')
+                                   f'｜高換手守 MA5 → 主力接貨,籌碼轉多')
                 _turnover_nature = 'benign'
             else:
                 _turnover_label = (f'🚨 主力出貨警示 {_turnover_rate:.1f}%（真實換手率）'
@@ -3227,30 +3227,30 @@ def analyze_stock(df, best_params, days_back, symbol, stock_name, results_df, fi
         elif _turnover_rate >= 5:
             if _price_above_ma5:
                 _turnover_label = (f'🟢 活躍換手 {_turnover_rate:.1f}%（真實換手率）'
-                                   f'｜量比 {_turn_vs_avg:.1f}x，守 MA5，主力積極參與，屬健康換手')
+                                   f'｜量比 {_turn_vs_avg:.1f}x,守 MA5,主力積極參與,屬健康換手')
                 _turnover_nature = 'benign'
             else:
                 _turnover_label = (f'🟠 換手偏空 {_turnover_rate:.1f}%（真實換手率）'
-                                   f'｜量比 {_turn_vs_avg:.1f}x，跌破 MA5，留意出貨壓力')
+                                   f'｜量比 {_turn_vs_avg:.1f}x,跌破 MA5,留意出貨壓力')
                 _turnover_nature = 'warning'
         elif _turnover_rate >= 1:
             _turnover_label = (f'🟡 換手正常 {_turnover_rate:.1f}%'
-                               f'（台股一般水準，無異常）｜{_turn_vs_avg:.1f}x 均量')
+                               f'（台股一般水準,無異常）｜{_turn_vs_avg:.1f}x 均量')
             _turnover_nature = 'normal'
         elif _turnover_rate >= 0.5:
             _turnover_label = (f'🔵 低換手 {_turnover_rate:.1f}%'
-                               f'（籌碼穩定鎖定，主力未動）｜{_turn_vs_avg:.1f}x 均量')
+                               f'（籌碼穩定鎖定,主力未動）｜{_turn_vs_avg:.1f}x 均量')
             _turnover_nature = 'normal'
         else:
-            # 大型股換手率本來就 <0.5%，改用量比判斷異常
+            # 大型股換手率本來就 <0.5%,改用量比判斷異常
             if _turn_vs_avg >= 3.0:
                 _turnover_label  = (f'🟠 量比異常放大 {_turn_vs_avg:.1f}x'
-                                    f'（換手率 {_turnover_rate:.2f}%，大型股需用量比判斷）'
-                                    f'｜{"守MA5，留意主力動向" if _price_above_ma5 else "跌破MA5，留意出貨"}')
+                                    f'（換手率 {_turnover_rate:.2f}%,大型股需用量比判斷）'
+                                    f'｜{"守MA5,留意主力動向" if _price_above_ma5 else "跌破MA5,留意出貨"}')
                 _turnover_nature = 'warning' if not _price_above_ma5 else 'normal'
             elif _turn_vs_avg >= 2.0:
                 _turnover_label  = (f'🟡 量比放大 {_turn_vs_avg:.1f}x'
-                                    f'（換手率 {_turnover_rate:.2f}%）｜量能有所放大，觀察方向')
+                                    f'（換手率 {_turnover_rate:.2f}%）｜量能有所放大,觀察方向')
                 _turnover_nature = 'normal'
             else:
                 _turnover_label  = (f'⚪ 極低換手 {_turnover_rate:.2f}%'
@@ -3267,17 +3267,17 @@ def analyze_stock(df, best_params, days_back, symbol, stock_name, results_df, fi
     if _vol_ratio_today >= 2 and _inst_total_today > 0:
         _big_player = '🔴 大戶積極買進（放量+法人買超）'
     elif _vol_ratio_today >= 2 and _inst_total_today < 0:
-        _big_player = '🟢 大戶急於出貨（放量+法人賣超），留意風險'
+        _big_player = '🟢 大戶急於出貨（放量+法人賣超）,留意風險'
     elif _vol_ratio_today < 0.5 and _price_chg > 0:
-        _big_player = '💎 縮量上漲（籌碼鎖定，主力惜售）'
+        _big_player = '💎 縮量上漲（籌碼鎖定,主力惜售）'
     elif _vol_ratio_today < 0.5 and _price_chg < 0:
-        _big_player = '❄️ 縮量下跌（無人接盤，觀望為主）'
+        _big_player = '❄️ 縮量下跌（無人接盤,觀望為主）'
     elif _vol_ratio_today >= 1.5 and _price_chg > 0:
-        _big_player = '🟠 放量上漲（主力推升，注意是否為誘多）'
+        _big_player = '🟠 放量上漲（主力推升,注意是否為誘多）'
     elif _vol_ratio_today >= 1.5 and _price_chg < 0:
         _big_player = '🟣 放量下跌（主力出貨訊號）'
     else:
-        _big_player = '⚪ 量能平穩，大戶無明顯動向'
+        _big_player = '⚪ 量能平穩,大戶無明顯動向'
 
     # OBV 趨勢判斷
     _obv_now  = float(df['OBV'].iloc[-1])  if 'OBV' in df.columns else 0
@@ -3296,7 +3296,7 @@ def analyze_stock(df, best_params, days_back, symbol, stock_name, results_df, fi
 
     # 法人連續買賣超（計算各法人連續方向天數）
     def _consec_days(series):
-        """計算最近連續同方向天數（正=連續買超，負=連續賣超，0=無交易不計）"""
+        """計算最近連續同方向天數（正=連續買超,負=連續賣超,0=無交易不計）"""
         s = series.dropna()
         # 過濾掉 0 值（無交易日）
         s_nonzero = s[s != 0]
@@ -3317,8 +3317,8 @@ def analyze_stock(df, best_params, days_back, symbol, stock_name, results_df, fi
         if _inst_col in df.columns:
             _inst_consec[_inst_name] = _consec_days(df[_inst_col])
             _raw_sum = df[_inst_col].tail(5).sum()
-            # FinMind 法人單位為「股」，除以1000得「張」
-            # 若數值已很小（<10000）則可能已是張，直接顯示
+            # FinMind 法人單位為「股」,除以1000得「張」
+            # 若數值已很小（<10000）則可能已是張,直接顯示
             _inst_5d_sum[_inst_name] = int(_raw_sum // 1000) if abs(_raw_sum) > 10000 else int(_raw_sum)
         else:
             _inst_consec[_inst_name] = 0
@@ -3346,7 +3346,7 @@ def analyze_stock(df, best_params, days_back, symbol, stock_name, results_df, fi
     _chip_inst_3d = int(_inst_total_v32.tail(3).sum() / _v32_divisor)
     _chip_inst_5d = int(_inst_total_v32.tail(5).sum() / _v32_divisor)
 
-    # ① 近3日是否顯著創高（漲幅>1.5%，排除微漲盤整）
+    # ① 近3日是否顯著創高（漲幅>1.5%,排除微漲盤整）
     _chip_price_new_high = False
     _chip_chg_pct = 0.0
     if len(df) >= 6:
@@ -3378,32 +3378,32 @@ def analyze_stock(df, best_params, days_back, symbol, stock_name, results_df, fi
     # ── 警示優先級（由高到低）────────────────────────────────────────
     if _chip_price_new_high and _chip_inst_3d < -200:
         _chip_trend_alert = (f'🚨【創高籌碼背離】近3日賣超{_chip_inst_3d:+,}張'
-                             f'（漲{_chip_chg_pct:.1f}%），拉高出貨！隨時準備跑')
+                             f'（漲{_chip_chg_pct:.1f}%）,拉高出貨！隨時準備跑')
         _chip_trend_icon  = '🚨'
     elif _chip_price_new_high and _chip_inst_3d < -30:
         _chip_trend_alert = (f'⚠️【創高但法人轉賣】近3日{_chip_inst_3d:+,}張'
-                             f'（漲{_chip_chg_pct:.1f}%），主力邊拉邊出')
+                             f'（漲{_chip_chg_pct:.1f}%）,主力邊拉邊出')
         _chip_trend_icon  = '⚠️'
     elif _chip_price_new_high and _chip_inst_3d < 0:
         _chip_trend_alert = (f'⚠️【創高輕微賣壓】近3日{_chip_inst_3d:+,}張'
-                             f'（漲{_chip_chg_pct:.1f}%），法人略為減碼')
+                             f'（漲{_chip_chg_pct:.1f}%）,法人略為減碼')
         _chip_trend_icon  = '⚠️'
     elif _chip_csell >= 3 and _chip_inst_5d < -200:
-        _chip_trend_alert = (f'🔴【法人連{_chip_csell}日賣超】近5日{_chip_inst_5d:+,}張，'
+        _chip_trend_alert = (f'🔴【法人連{_chip_csell}日賣超】近5日{_chip_inst_5d:+,}張,'
                              f'籌碼持續出清')
         _chip_trend_icon  = '🔴'
     elif _chip_inst_3d < -300:
-        _chip_trend_alert = f'🔴【法人急賣】近3日{_chip_inst_3d:+,}張，出貨訊號明顯'
+        _chip_trend_alert = f'🔴【法人急賣】近3日{_chip_inst_3d:+,}張,出貨訊號明顯'
         _chip_trend_icon  = '🔴'
     elif _chip_inst_3d < -50:
-        _chip_trend_alert = f'🟠【法人小賣】近3日{_chip_inst_3d:+,}張，留意籌碼轉向'
+        _chip_trend_alert = f'🟠【法人小賣】近3日{_chip_inst_3d:+,}張,留意籌碼轉向'
         _chip_trend_icon  = '🟠'
     elif _chip_is_consol and _chip_cbuy >= 3 and _chip_inst_3d > 100:
         _chip_trend_alert = (f'💡【大戶偷買】盤整中（波動{_chip_vol_coef:.1f}%）'
-                             f'法人連{_chip_cbuy}日買，近3日{_chip_inst_3d:+,}張，醞釀噴出')
+                             f'法人連{_chip_cbuy}日買,近3日{_chip_inst_3d:+,}張,醞釀噴出')
         _chip_trend_icon  = '💡'
     elif _chip_inst_3d > 50:
-        _chip_trend_alert = f'🟢【法人買進】近3日{_chip_inst_3d:+,}張，籌碼偏多'
+        _chip_trend_alert = f'🟢【法人買進】近3日{_chip_inst_3d:+,}張,籌碼偏多'
         _chip_trend_icon  = '🟢'
     else:
         _chip_trend_alert = f'⚪【法人中性】近3日{_chip_inst_3d:+,}張'
@@ -3425,7 +3425,7 @@ def analyze_stock(df, best_params, days_back, symbol, stock_name, results_df, fi
             elif _mb_5chg > 1:
                 _mb_trend = '緩步增加（偏多情緒）'
             elif _mb_5chg < -5:
-                _mb_trend = '快速減少💡（散戶退場，籌碼轉乾淨）'
+                _mb_trend = '快速減少💡（散戶退場,籌碼轉乾淨）'
             elif _mb_5chg < -1:
                 _mb_trend = '緩步減少（偏空情緒）'
             else:
@@ -3441,7 +3441,7 @@ def analyze_stock(df, best_params, days_back, symbol, stock_name, results_df, fi
         _mb_now2 = float(df['Margin_Balance'].dropna().iloc[-1]) if len(df['Margin_Balance'].dropna())>0 else 0
         _mb_prev = float(df['Margin_Balance'].dropna().iloc[-6]) if len(df['Margin_Balance'].dropna())>=6 else _mb_now2
         if _mb_now2 > _mb_prev * 1.05:
-            _margin_risk = '🚨 RSI高位 + 融資快增：散戶追高主力可能出貨，注意風險'
+            _margin_risk = '🚨 RSI高位 + 融資快增：散戶追高主力可能出貨,注意風險'
 
     # ── 籌碼集中度評分（三維度加權）──
     _chip_score = 5.0  # 預設中性
@@ -3484,23 +3484,23 @@ def analyze_stock(df, best_params, days_back, symbol, stock_name, results_df, fi
 
         # 評語
         if _chip_score >= 7:
-            _chip_label  = f'📈 籌碼高度集中（{_chip_score}/10）→ 主力持續佈局，勝率較高'
+            _chip_label  = f'📈 籌碼高度集中（{_chip_score}/10）→ 主力持續佈局,勝率較高'
         elif _chip_score >= 4:
-            _chip_label  = f'📊 籌碼輕度集中（{_chip_score}/10）→ 主力開始表態，持續觀察'
+            _chip_label  = f'📊 籌碼輕度集中（{_chip_score}/10）→ 主力開始表態,持續觀察'
         else:
-            _chip_label  = f'📉 籌碼分散（{_chip_score}/10）→ 主力無明顯動向，謹慎操作'
+            _chip_label  = f'📉 籌碼分散（{_chip_score}/10）→ 主力無明顯動向,謹慎操作'
 
         _chip_detail = (
             f'法人參與度：{_participation:.2f}%（近{_window}日）\n'
             f'三大同向一致性：{_consistency:.1f}\n'
-            f'籌碼加速：{_momentum:.2f}（>0=加速買進，<0=加速賣出）'
+            f'籌碼加速：{_momentum:.2f}（>0=加速買進,<0=加速賣出）'
         )
 
         # 籌碼 × OBV × RSI 三重確認
         if _chip_score >= 7 and _obv_now > _obv_5ago and recent_rsi < 60:
-            _chip_signal = '⭐ 籌碼+OBV+RSI 三重確認買進，為最強進場訊號'
+            _chip_signal = '⭐ 籌碼+OBV+RSI 三重確認買進,為最強進場訊號'
         elif _chip_score <= 3 and _obv_now < _obv_5ago and recent_rsi > 60:
-            _chip_signal = '🚨 籌碼+OBV+RSI 三重確認出場，主力出貨風險高'
+            _chip_signal = '🚨 籌碼+OBV+RSI 三重確認出場,主力出貨風險高'
         else:
             _chip_signal = ''
     else:
@@ -3512,14 +3512,14 @@ def analyze_stock(df, best_params, days_back, symbol, stock_name, results_df, fi
         df_margin, df_inst = fetch_finmind_data(symbol, finmind_api_key, df.index.min().strftime('%Y-%m-%d'), df.index.max().strftime('%Y-%m-%d'))
         # --- 資料抓取確認（開發時使用） ---
         # if not df_margin.empty:
-        #     print("✅ 抓到融資券資料")
+        #     print("[V] 抓到融資券資料")
         #     print("融資券資料欄位：", df_margin.columns)
         #     print(df_margin.tail())
         # else:
         #     print("⚠️ 沒有抓到融資券資料（df_margin 為空）")
 
         # if not df_inst.empty:
-        #     print("✅ 抓到法人資料")
+        #     print("[V] 抓到法人資料")
         #     print("法人資料欄位：", df_inst.columns)
         #     print(df_inst.tail())
         # else:
@@ -3535,7 +3535,7 @@ def analyze_stock(df, best_params, days_back, symbol, stock_name, results_df, fi
                 "融資餘額：N/A\n"
                 "融券餘額：N/A\n"
                 "券資比：0.00%\n"
-                "📘 券資比偏低，市場看空意願不強，屬中性偏多。"
+                "📘 券資比偏低,市場看空意願不強,屬中性偏多。"
             )
             margin_commentary = "📘 尚無融資券資料可供分析。"
 
@@ -3562,7 +3562,7 @@ def analyze_stock(df, best_params, days_back, symbol, stock_name, results_df, fi
             "融資餘額：N/A\n"
             "融券餘額：N/A\n"
             "券資比：0.00%\n"
-            "📘 券資比偏低，市場看空意願不強，屬中性偏多。"
+            "📘 券資比偏低,市場看空意願不強,屬中性偏多。"
         )
         margin_commentary = "📘 尚無融資券資料可供分析。"
         inst_info_text = (
@@ -3592,7 +3592,7 @@ def analyze_stock(df, best_params, days_back, symbol, stock_name, results_df, fi
     # ── 三問計算（需在 M型態、W型態、支撐壓力全部算完後執行）──
     #                breakout_date, m_pattern_detected, m_neckline_broken, summary_w_section, summary_m_section, triangle_text, buy_price
 
-    # 防呆：確保有必要變數（只用 locals()，不用 globals() 避免跨次污染）
+    # 防呆：確保有必要變數（只用 locals(),不用 globals() 避免跨次污染）
     cp = float(current_price) if 'current_price' in locals() else float(df['Close'].iloc[-1])
     sp = float(support_price) if 'support_price' in locals() else float(df['Low'].tail(60).min())
     rp = float(resistance_price) if 'resistance_price' in locals() else float(df['High'].tail(60).max())
@@ -3613,23 +3613,23 @@ def analyze_stock(df, best_params, days_back, symbol, stock_name, results_df, fi
     _rsi_for_pos = float(df['RSI'].iloc[-1]) if 'RSI' in df.columns and not pd.isna(df['RSI'].iloc[-1]) else 50
     if cp <= sp * 1.05:
         if _bear_trend:
-            position_check = "⚠️ 靠近支撐但均線空頭，請先確認趨勢是否已反轉再進場"
+            position_check = "⚠️ 靠近支撐但均線空頭,請先確認趨勢是否已反轉再進場"
         elif _rsi_for_pos > 65:
             # 修E：靠近支撐但RSI已偏高 → 可能是「支撐被抬高」或「股價沒真正回調」
-            position_check = f"⚠️ 靠近支撐但RSI偏高（{_rsi_for_pos:.0f}），非低位進場，注意假支撐"
+            position_check = f"⚠️ 靠近支撐但RSI偏高（{_rsi_for_pos:.0f}）,非低位進場,注意假支撐"
         else:
             # [v31 修正A] 加入波段強度驗證
             _sw_str = float(df['Swing_Strength'].iloc[-1]) if 'Swing_Strength' in df.columns else 0
             _sw_d   = int(df['Swing_Days'].iloc[-1]) if 'Swing_Days' in df.columns else 0
             _sw_min = SWING_CFG['swing_strength_min']
             if _sw_str > _sw_min and _sw_str > 0:
-                position_check = f"✅ 對（靠近支撐 + RSI合理 + 波段向上{_sw_str:.1f}%/{_sw_d}天）"
+                position_check = f"[V] 對（靠近支撐 + RSI合理 + 波段向上{_sw_str:.1f}%/{_sw_d}天）"
             elif _sw_str <= _sw_min:
-                position_check = f"⚠️ 靠近支撐但波段強度不足（{_sw_str:.1f}% < {_sw_min}%），可觀察等待"
+                position_check = f"⚠️ 靠近支撐但波段強度不足（{_sw_str:.1f}% < {_sw_min}%）,可觀察等待"
             else:
-                position_check = "✅ 對（價格靠近支撐區且趨勢健康、RSI合理）"
+                position_check = "[V] 對（價格靠近支撐區且趨勢健康、RSI合理）"
     elif cp >= rp * 0.95:
-        # 強勢多頭例外：均線多頭 + MACD正 + 近20日新高 → 突破壓力，不視為追高
+        # 強勢多頭例外：均線多頭 + MACD正 + 近20日新高 → 突破壓力,不視為追高
         _is_strong_bull = (
             ma_short_val is not None and ma_mid_val is not None
             and ma_short_val > ma_mid_val  # 均線多頭
@@ -3637,11 +3637,11 @@ def analyze_stock(df, best_params, days_back, symbol, stock_name, results_df, fi
             and cp >= float(df['Close'].tail(20).max()) * 0.99  # 近20日新高
         )
         if _is_strong_bull:
-            position_check = "⚠️ 偏高位但強勢多頭（均線多頭+MACD正+創新高），拉回MA5/MA10可加碼"
+            position_check = "⚠️ 偏高位但強勢多頭（均線多頭+MACD正+創新高）,拉回MA5/MA10可加碼"
         else:
-            position_check = "❌ 錯（價格接近壓力區 — 勿追高）"
+            position_check = "[X] 錯（價格接近壓力區 — 勿追高）"
     elif cp >= rp * 0.85:
-        position_check = "⚠️ 偏高位（距壓力區僅15%，追高風險上升）"
+        position_check = "⚠️ 偏高位（距壓力區僅15%,追高風險上升）"
     else:
         position_check = "⚠️ 模糊（位於區間中段）"
 
@@ -3649,43 +3649,43 @@ def analyze_stock(df, best_params, days_back, symbol, stock_name, results_df, fi
     momentum_check = "⚠️ 模糊（資料不足）"
     if ma_short_val is not None and ma_mid_val is not None:
         if ma_short_val > ma_mid_val and macd_diff > 0:
-          momentum_check = "✅ 對（均線多頭排列、動能為多）"
+          momentum_check = "[V] 對（均線多頭排列、動能為多）"
         elif ma_short_val < ma_mid_val and macd_diff < 0:
-          momentum_check = "❌ 錯（均線空頭 + 動能偏空）"
+          momentum_check = "[X] 錯（均線空頭 + 動能偏空）"
         else:
           momentum_check = "⚠️ 模糊（均線或動能未一致）"
     else:
-      # 若缺少均線，用 MACD alone 作為第二判斷依據
+      # 若缺少均線,用 MACD alone 作為第二判斷依據
         if macd_diff > 0:
-          momentum_check = "⚠️ 模糊（MACD 偏多，但均線資料不足）"
+          momentum_check = "⚠️ 模糊（MACD 偏多,但均線資料不足）"
         elif macd_diff < 0:
-          momentum_check = "⚠️ 模糊（MACD 偏空，但均線資料不足）"
+          momentum_check = "⚠️ 模糊（MACD 偏空,但均線資料不足）"
 
     # ③ 圖對嗎？（型態/突破判斷：W 突破為正、M 型破頸或明顯空頭為負）
     chart_check = "⚠️ 模糊（無明顯型態）"
-    # W 突破優先，再判斷 M 型態，最後判斷三角/W 文字訊號
+    # W 突破優先,再判斷 M 型態,最後判斷三角/W 文字訊號
     if breakout_date:
         # W 頸線有效突破
         if (retest_ok and attack_wave):
-            chart_check = "✅ 對（W 頸線突破且後續強勢）"
+            chart_check = "[V] 對（W 頸線突破且後續強勢）"
         elif retest_ok or attack_wave:
-            chart_check = "✅ 對（W 頸線突破，但需觀察回測與量能）"
+            chart_check = "[V] 對（W 頸線突破,但需觀察回測與量能）"
         else:
-            chart_check = "✅ 對（W 頸線突破）"
+            chart_check = "[V] 對（W 頸線突破）"
     elif m_pattern_detected:
         # 發現 M 型態
         if m_neckline_broken:
-            chart_check = "❌ 錯（M 型態破頸線，反轉訊號）"
+            chart_check = "[X] 錯（M 型態破頸線,反轉訊號）"
         else:
             chart_check = "⚠️ 模糊（偵測到 M 型態但未破頸線）"
     else:
         # 三角型態或 W 文字訊號
         if isinstance(triangle_text, str) and ("上升" in triangle_text or "突破" in triangle_text):
-            chart_check = "✅ 對（圖形傾向多頭）"
+            chart_check = "[V] 對（圖形傾向多頭）"
         elif isinstance(summary_w_section, str) and ("突破" in summary_w_section or "雙底" in summary_w_section):
-            chart_check = "✅ 對（偵測到 W 型突破）"
+            chart_check = "[V] 對（偵測到 W 型突破）"
 
-    # ── 箱型整理偵測（輔助③核，收盤價標準差法）──
+    # ── 箱型整理偵測（輔助③核,收盤價標準差法）──
     try:
         _c = df['Close']
         # 整理定義：近10天收盤標準差 < 當前股價的 0.8%
@@ -3693,7 +3693,7 @@ def analyze_stock(df, best_params, days_back, symbol, stock_name, results_df, fi
         _std_thresh  = _mid_price * 0.008
         _close_std10 = float(_c.iloc[-12:-2].std()) if len(_c) >= 12 else 999
         _is_consolidating = _close_std10 < _std_thresh
-        # 連續整理天數（過去25天中，滾動10日std小於閾值的天數）
+        # 連續整理天數（過去25天中,滾動10日std小於閾值的天數）
         _rolling_std  = _c.rolling(10).std()
         _consol_days  = int((_rolling_std.iloc[-25:-2] < _std_thresh).sum())
         # 突破確認：今日收盤突破近20日最高 + 放量 ≥ 均量120%
@@ -3704,13 +3704,13 @@ def analyze_stock(df, best_params, days_back, symbol, stock_name, results_df, fi
         _breakout_now = (_today_close > _box_top) and (_today_vol >= _vol20_avg * 1.2)
         # 組合判斷
         if _is_consolidating and _consol_days >= 8 and _breakout_now:
-            _box_info = f"📦 整理{_consol_days}天後帶量突破 ✅"
+            _box_info = f"📦 整理{_consol_days}天後帶量突破 [V]"
             if chart_check.startswith("⚠️"):
-                chart_check = f"✅ 對（箱型整理{_consol_days}天後帶量突破）"
+                chart_check = f"[V] 對（箱型整理{_consol_days}天後帶量突破）"
         elif _is_consolidating and _consol_days >= 8:
-            _box_info = f"📦 整理{_consol_days}天中，尚未突破 ⏳"
+            _box_info = f"📦 整理{_consol_days}天中,尚未突破 ⏳"
         elif _breakout_now and not _is_consolidating:
-            _box_info = "⚡ 帶量突破但無明顯整理期，注意假突破"
+            _box_info = "⚡ 帶量突破但無明顯整理期,注意假突破"
         else:
             _box_info = f"📊 無箱型整理訊號（整理{_consol_days}天）"
     except Exception as _box_err:
@@ -3759,10 +3759,10 @@ def analyze_stock(df, best_params, days_back, symbol, stock_name, results_df, fi
     _od_inst  = 10 if '偏空' in inst_commentary else 0
     _od_score = min(100, int(_od_vol + _od_rsi + _od_pos + _od_turn + _od_inst))
 
-    if   _od_score >= 70: _od_level, _od_note = '🔴 高風險', '爆量高位＋籌碼偏空，明日出貨壓力大，勿追高'
-    elif _od_score >= 45: _od_level, _od_note = '🟡 中風險', '部分隔日沖條件成立，持股留意明日開盤動向'
-    elif _od_score >= 20: _od_level, _od_note = '🟢 低風險', '量能正常，隔日沖壓力不大'
-    else:                 _od_level, _od_note = '⚪ 極低',   '縮量低位，無明顯隔日沖壓力'
+    if   _od_score >= 70: _od_level, _od_note = '🔴 高風險', '爆量高位＋籌碼偏空,明日出貨壓力大,勿追高'
+    elif _od_score >= 45: _od_level, _od_note = '🟡 中風險', '部分隔日沖條件成立,持股留意明日開盤動向'
+    elif _od_score >= 20: _od_level, _od_note = '🟢 低風險', '量能正常,隔日沖壓力不大'
+    else:                 _od_level, _od_note = '⚪ 極低',   '縮量低位,無明顯隔日沖壓力'
 
     # ══════════════════════════════════════════════════════
     # ⑥ 主力成本線（VWAP 加權估算）
@@ -3776,10 +3776,10 @@ def analyze_stock(df, best_params, days_back, symbol, stock_name, results_df, fi
              df['Volume'].rolling(250, min_periods=60).sum().iloc[-1])
         _major_profit  = (recent_price - _vwap_60)  / _vwap_60  * 100
         _retail_profit = (recent_price - _vwap_250) / _vwap_250 * 100
-        if   _major_profit >  15: _major_status = f'⚠️ 主力已獲利 {_major_profit:.1f}%，留意出貨壓力'
-        elif _major_profit >   5: _major_status = f'✅ 主力獲利 {_major_profit:.1f}%，仍有持續動能'
-        elif _major_profit >  -5: _major_status = f'🟡 主力接近成本（{_major_profit:+.1f}%），方向待定'
-        else:                     _major_status = f'🔵 主力尚虧損 {_major_profit:.1f}%，出貨動機低'
+        if   _major_profit >  15: _major_status = f'⚠️ 主力已獲利 {_major_profit:.1f}%,留意出貨壓力'
+        elif _major_profit >   5: _major_status = f'[V] 主力獲利 {_major_profit:.1f}%,仍有持續動能'
+        elif _major_profit >  -5: _major_status = f'🟡 主力接近成本（{_major_profit:+.1f}%）,方向待定'
+        else:                     _major_status = f'🔵 主力尚虧損 {_major_profit:.1f}%,出貨動機低'
         _vwap_ok = True
     except:
         _vwap_60 = _vwap_250 = _major_profit = _retail_profit = None
@@ -3827,17 +3827,17 @@ def analyze_stock(df, best_params, days_back, symbol, stock_name, results_df, fi
       f"   📊 60日價格位階：{_rank_label(_price_rank)}（低位進場勝率較高）\n"
       f"② 慣性對嗎？ → {momentum_check}\n"
       f"   📊 RSI位階：{_rank_label(_rsi_rank)}（RSI={_rsi_now:.0f}）｜MACD強度 {_macd_rel:.1f}x均值"
-      f"{' ⚠️【注意】RSI與位階矛盾，數據可能異常' if (_rsi_now < 35 and _rsi_rank > 60) or (_rsi_now > 65 and _rsi_rank < 40) else ''}\n"
+      f"{' ⚠️【注意】RSI與位階矛盾,數據可能異常' if (_rsi_now < 35 and _rsi_rank > 60) or (_rsi_now > 65 and _rsi_rank < 40) else ''}\n"
       f"③ 圖對嗎？ → {chart_check}\n"
-      f"   📊 今日量能：近20日均量的 {_vol_today_rank:.0f}%  |  {_box_info}"      f"{'（✅ 有效放量 + 上漲，動能確認）' if _vol_today_rank > 150 and float(df['Close'].iloc[-1]) >= float(df['Close'].iloc[-2]) else '（⚠️ 放量下跌，注意出貨壓力）' if _vol_today_rank > 150 else '（正常量能）'}\n\n"
-      f"📘 {"✅ 三問皆對，可考慮以建議買進價 " + str(round(buy_price,2)) + " 進場" if position_check.startswith("✅") and momentum_check.startswith("✅") and chart_check.startswith("✅") else "❌ 三問未全過，建議延後操作並等待下次確認"}\n"
-      "　若任一為「❌ 錯」，建議延後操作並等待下次確認。\n"
+      f"   📊 今日量能：近20日均量的 {_vol_today_rank:.0f}%  |  {_box_info}"      f"{'（[V] 有效放量 + 上漲,動能確認）' if _vol_today_rank > 150 and float(df['Close'].iloc[-1]) >= float(df['Close'].iloc[-2]) else '（⚠️ 放量下跌,注意出貨壓力）' if _vol_today_rank > 150 else '（正常量能）'}\n\n"
+      f"📘 {"[V] 三問皆對,可考慮以建議買進價 " + str(round(buy_price,2)) + " 進場" if position_check.startswith("[V]") and momentum_check.startswith("[V]") and chart_check.startswith("[V]") else "[X] 三問未全過,建議延後操作並等待下次確認"}\n"
+      "　若任一為「[X] 錯」,建議延後操作並等待下次確認。\n"
       "━━━━━━━━\n"
       + (f"\n🚀【加碼訊號 L3_AddOn】\n{_addon_msg}\n" if _today_addon else "")
     )
 
 
-    # multi_factor_scoring 移至 M型態計算後呼叫（見下方），此處保留佔位
+    # multi_factor_scoring 移至 M型態計算後呼叫（見下方）,此處保留佔位
 
 
 
@@ -3859,23 +3859,23 @@ def analyze_stock(df, best_params, days_back, symbol, stock_name, results_df, fi
 
   # === 操作建議文字 ===
     if dip_buy_signal:
-      advice += "\n🔹 逢低買進提示：價格靠近支撐且 RSI 偏低，可分批佈局。"
+      advice += "\n🔹 逢低買進提示：價格靠近支撐且 RSI 偏低,可分批佈局。"
 
     if rebound_buy_signal:
-      advice += f"\n🔹 偵測到反彈訊號：價格站上 MA8，RSI 回升至 {df['RSI'].iloc[-1]:.1f}"
+      advice += f"\n🔹 偵測到反彈訊號：價格站上 MA8,RSI 回升至 {df['RSI'].iloc[-1]:.1f}"
     if rebound_info:
       advice += "\n" + rebound_info
 
     if bull_trap_signal:
-      advice += "\n🔸 誘多陷阱警示：價格雖短暫突破均線，但動能不足，留意假突破風險。"
+      advice += "\n🔸 誘多陷阱警示：價格雖短暫突破均線,但動能不足,留意假突破風險。"
 
     signal_text = ""
     if dip_buy_signal:
-      signal_text += "💙 逢低買進訊號成立，建議觀察低點支撐。"
+      signal_text += "💙 逢低買進訊號成立,建議觀察低點支撐。"
     if rebound_buy_signal:
-      signal_text += "🟠 反彈買進訊號成立，可考慮短線佈局。"
+      signal_text += "🟠 反彈買進訊號成立,可考慮短線佈局。"
     if bull_trap_signal:
-      signal_text += "🔴 誘多陷阱訊號出現，建議勿追高，觀察是否為假突破。"
+      signal_text += "🔴 誘多陷阱訊號出現,建議勿追高,觀察是否為假突破。"
 
     advice += f"\n📌 技術訊號提示：{signal_text}"
 
@@ -3893,7 +3893,7 @@ def analyze_stock(df, best_params, days_back, symbol, stock_name, results_df, fi
     m_neckline_broken = False
     m_neckline_price = None  # ⬅️ 先初始化避免錯誤
 
-    # ETF 或槓桿產品只取近120日，避免讀到分割前舊價格造成頸線失真
+    # ETF 或槓桿產品只取近120日,避免讀到分割前舊價格造成頸線失真
     import re as _re_etf
     _is_etf_m = bool(_re_etf.search(r'^00[0-9A-Z]{3,4}$', str(symbol).replace('.TW','')))
     _df_m = df.tail(120) if _is_etf_m else df
@@ -3930,7 +3930,7 @@ def analyze_stock(df, best_params, days_back, symbol, stock_name, results_df, fi
     else:
         summary_m_section = m_msg if isinstance(m_msg, str) else "📘 尚未發現明顯的 M 型態。"
 
-    # ✅ 修正A：M型態計算完成後才呼叫 multi_factor_scoring（確保 m_pattern 值正確）
+    # [V] 修正A：M型態計算完成後才呼叫 multi_factor_scoring（確保 m_pattern 值正確）
     decision, total_score = multi_factor_scoring(
       recent_rsi=recent_rsi,
       recent_ma_diff=recent_ma_diff,
@@ -3943,8 +3943,8 @@ def analyze_stock(df, best_params, days_back, symbol, stock_name, results_df, fi
       m_neckline_broken=m_neckline_broken
     )
 
-    # ✅ 修正B：decision 確定後才計算 5行摘要（確保評分與建議一致）
-    _all_ok = all(q.startswith('✅') for q in [position_check, momentum_check, chart_check])
+    # [V] 修正B：decision 確定後才計算 5行摘要（確保評分與建議一致）
+    _all_ok = all(q.startswith('[V]') for q in [position_check, momentum_check, chart_check])
     _buy_hint = f'可考慮於 {buy_price:.2f} 分批佈局' if _all_ok else f'建議等回檔至 {buy_price:.2f} 再考慮'
     _top_emoji = '🟢' if '買進' in decision else '🔴' if '賣出' in decision else '🟡'
     _quick_summary = (
@@ -3976,9 +3976,9 @@ def analyze_stock(df, best_params, days_back, symbol, stock_name, results_df, fi
 
     # 修正2：buy_sell_status 與 decision 同步（L訊號無訊號時以評分覆蓋）
     if '觀望' in buy_sell_status and '買進' in decision and total_score >= 2.5:
-        buy_sell_status = f'🟢【評分建議買進】多因子評分 {total_score}/10，但L層訊號未觸發，建議小量試水'
+        buy_sell_status = f'🟢【評分建議買進】多因子評分 {total_score}/10,但L層訊號未觸發,建議小量試水'
     elif '觀望' in buy_sell_status and '賣出' in decision and total_score <= -2.5:
-        buy_sell_status = f'🔴【評分建議賣出】多因子評分 {total_score}/10，但L層訊號未觸發，建議減碼觀察'
+        buy_sell_status = f'🔴【評分建議賣出】多因子評分 {total_score}/10,但L層訊號未觸發,建議減碼觀察'
 
     # 初始化變數
     top_levels = []
@@ -3995,8 +3995,8 @@ def analyze_stock(df, best_params, days_back, symbol, stock_name, results_df, fi
     support_item = next((x for x in top_levels if x['type']=='support'), None)
     resistance_item = next((x for x in top_levels if x['type']=='resistance'), None)
 
-    # 若缺失，用估算補上
-    # ETF 用近20日避免除權歷史干擾，一般股用60日（提前定義避免 UnboundLocalError）
+    # 若缺失,用估算補上
+    # ETF 用近20日避免除權歷史干擾,一般股用60日（提前定義避免 UnboundLocalError）
     _sr_window = 20 if bool(__import__('re').search(r'^00[0-9A-Z]{3,4}$', str(symbol).replace('.TW',''))) else 60
 
     if not support_item:
@@ -4046,7 +4046,7 @@ def analyze_stock(df, best_params, days_back, symbol, stock_name, results_df, fi
       confluence = it.get('confluence') if it.get('confluence') is not None else "–"
       vol_score = it.get('vol_score')
       vol_text = "–" if vol_score is None else "低" if vol_score<0.7 else "中" if vol_score<1.5 else "高"
-      sr_lines.append(f"{type_text} {it['price']:.2f} → 觸碰 {touches} 次，訊號重疊 {confluence} 個，成交量 {vol_text}")
+      sr_lines.append(f"{type_text} {it['price']:.2f} → 觸碰 {touches} 次,訊號重疊 {confluence} 個,成交量 {vol_text}")
 
     # 合併文字
     sr_summary = "\n".join(sr_lines)
@@ -4135,40 +4135,40 @@ def analyze_stock(df, best_params, days_back, symbol, stock_name, results_df, fi
         # ── 一行結論（最頂端）──
     # 根據訊號、換手狀態、三問結果、評分 綜合判斷
     _q_pass = sum([
-        '✅' in position_check,
-        '✅' in momentum_check,
-        '✅' in chart_check,
+        '[V]' in position_check,
+        '[V]' in momentum_check,
+        '[V]' in chart_check,
     ])
     if _turnover_nature == 'distribution':
         _headline = '🚨 主力出貨警示｜建議立即停利或減碼'
     elif 'M頭破位' in buy_sell_status:
-        _headline = '🚨 M頭頸線破位｜防禦性減碼，立即控制風險'
+        _headline = '🚨 M頭頸線破位｜防禦性減碼,立即控制風險'
     elif '主力出貨' in buy_sell_status:
         _headline = '🚨 主力出貨警示｜建議立即停利或減碼'
     elif '強力賣出' in buy_sell_status or 'L3 賣' in _signal_strength:
-        _headline = '🔴 強力賣出訊號｜趨勢反轉，積極出場'
+        _headline = '🔴 強力賣出訊號｜趨勢反轉,積極出場'
     elif ('建議賣出' in buy_sell_status
           or 'L2 賣' in _signal_strength
           or '動能轉弱' in _signal_strength
           or '動能轉弱' in buy_sell_status
           or '主力出貨+轉弱' in buy_sell_status):
-        _headline = '🟠 趨勢轉弱｜分批減碼，控制風險'
+        _headline = '🟠 趨勢轉弱｜分批減碼,控制風險'
     elif '強勢股保護' in buy_sell_status:
-        _headline = f'🚀 超買強勢持有｜勿減碼，移動停利 {round(float(df["Close"].iloc[-1])*0.97,2)}'
+        _headline = f'🚀 超買強勢持有｜勿減碼,移動停利 {round(float(df["Close"].iloc[-1])*0.97,2)}'
     elif '強力買進' in buy_sell_status and _q_pass == 3:
-        _headline = '🟢 強力買進｜三問全過，積極進場'
+        _headline = '🟢 強力買進｜三問全過,積極進場'
     elif '強力買進' in buy_sell_status and _q_pass >= 2:
-        _headline = '🟢 買進訊號｜三問部分通過，分批試單'
+        _headline = '🟢 買進訊號｜三問部分通過,分批試單'
     elif '建議買進' in buy_sell_status and _q_pass >= 2:
-        _headline = '🔵 分批佈局｜趨勢確認，等回測進場'
+        _headline = '🔵 分批佈局｜趨勢確認,等回測進場'
     elif '建議買進' in buy_sell_status:
-        _headline = '🔵 觀察佈局中｜訊號出現但三問未全過，謹慎'
+        _headline = '🔵 觀察佈局中｜訊號出現但三問未全過,謹慎'
     elif total_score >= 3:
-        _headline = '🟡 偏多格局｜無明確訊號，可列入觀察'
+        _headline = '🟡 偏多格局｜無明確訊號,可列入觀察'
     elif total_score <= -3:
-        _headline = '⚫ 弱勢表現｜技術面偏空，建議迴避'
+        _headline = '⚫ 弱勢表現｜技術面偏空,建議迴避'
     else:
-        _headline = '⚪ 中性盤整｜方向未明，等待訊號確認'
+        _headline = '⚪ 中性盤整｜方向未明,等待訊號確認'
 
     summary_text = f"""
 ╔══════════════════════════════════╗
@@ -4180,7 +4180,7 @@ def analyze_stock(df, best_params, days_back, symbol, stock_name, results_df, fi
 ║
 ╠══════════════════════════════════╣
 ║  📡 今日訊號  {_signal_strength}
-      f'║  🌊 波段強度  {float(df["Swing_Strength"].iloc[-1]) if "Swing_Strength" in df.columns else 0:.1f}% / {int(df["Swing_Days"].iloc[-1]) if "Swing_Days" in df.columns else 0}天 {"✅" if (float(df["Swing_Strength"].iloc[-1]) if "Swing_Strength" in df.columns else 0) > SWING_CFG["swing_strength_min"] else "⚠️ 不足"}\n║\n'
+      f'║  🌊 波段強度  {float(df["Swing_Strength"].iloc[-1]) if "Swing_Strength" in df.columns else 0:.1f}% / {int(df["Swing_Days"].iloc[-1]) if "Swing_Days" in df.columns else 0}天 {"[V]" if (float(df["Swing_Strength"].iloc[-1]) if "Swing_Strength" in df.columns else 0) > SWING_CFG["swing_strength_min"] else "⚠️ 不足"}\n║\n'
 ║  {_signal_action}
 ║
 ╠══════════════════════════════════╣
@@ -4215,21 +4215,21 @@ def analyze_stock(df, best_params, days_back, symbol, stock_name, results_df, fi
 ║  🚧 壓力位：{_resist_detail}
 ║
 ║  📌 推薦進場價（{_entry['method']}）
-║  🔴 積極 {_entry['aggressive']:.2f}({'（現在可買✅）' if position_check.startswith('✅') and momentum_check.startswith('✅') and chart_check.startswith('✅') else '（三核未全過，勿追）'})
+║  🔴 積極 {_entry['aggressive']:.2f}({'（現在可買[V]）' if position_check.startswith('[V]') and momentum_check.startswith('[V]') and chart_check.startswith('[V]') else '（三核未全過,勿追）'})
 ║  🟡 理想 {_entry['ideal']:.2f}（等回測）
 ║  🟢 保守 {_entry['conservative']:.2f}（等支撐）
 ║
 ║  🛑 破位停損價
 ║  {'【強勢股動態停損】' if _today_strong else '【標準三層停損】'}
-║  {'① 動態停損 ' + str(_trail_stop) + f'（max(60日低{_support_proxy:.2f}/MA10/五日低×0.99)）' if _today_strong else '① 技術停損 ' + str(round(_entry['stop_loss'],2)) + '（支撐下方 3%，跌破立即出場）'}
-║  {'② MA10 ' + str(round(_ma10_val,2)) + '（比 MA5 穩定，不易被洗）' if _today_strong else '② MA5 停損 ' + str(round(float(df["MA5"].iloc[-1])*0.995,2) if "MA5" in df.columns else _entry["stop_loss"]) + '（跌破 MA5 視為趨勢轉弱）'}
-║  ③ 最大容忍 {round(_entry['aggressive']*0.92,2):.2f}（進場價 -8%，強制停損線）
+║  {'① 動態停損 ' + str(_trail_stop) + f'（max(60日低{_support_proxy:.2f}/MA10/五日低×0.99)）' if _today_strong else '① 技術停損 ' + str(round(_entry['stop_loss'],2)) + '（支撐下方 3%,跌破立即出場）'}
+║  {'② MA10 ' + str(round(_ma10_val,2)) + '（比 MA5 穩定,不易被洗）' if _today_strong else '② MA5 停損 ' + str(round(float(df["MA5"].iloc[-1])*0.995,2) if "MA5" in df.columns else _entry["stop_loss"]) + '（跌破 MA5 視為趨勢轉弱）'}
+║  ③ 最大容忍 {round(_entry['aggressive']*0.92,2):.2f}（進場價 -8%,強制停損線）
 ║  🎯 停利目標 {_entry['target']:.2f}
 ║  風報比 1:{_entry['rr_ratio']:.1f}（風險{_entry['risk']:.2f} 報酬{_entry['reward']:.2f}）
 ║  💡 {_entry['summary']}
 ║
 ║  🛡️ 強勢股保護
-║  {"🚀 超買強勢（RSI>70 站穩MA5）→ 嚴守移動停利 3%，不建議手動減碼" if (_today_strong and _turnover_nature != "distribution") else "🚨 主力出貨警告（高換手跌破MA5）→ 強制 L2 賣出，立即減碼" if _turnover_nature == "distribution" else "⚠️ 動能轉弱（RSI>70 跌破MA5）→ 解除保護，可依 L1 紀律減碼" if _today_weakening else "－ 目前非超買狀態，正常訊號有效"}
+║  {"🚀 超買強勢（RSI>70 站穩MA5）→ 嚴守移動停利 3%,不建議手動減碼" if (_today_strong and _turnover_nature != "distribution") else "🚨 主力出貨警告（高換手跌破MA5）→ 強制 L2 賣出,立即減碼" if _turnover_nature == "distribution" else "⚠️ 動能轉弱（RSI>70 跌破MA5）→ 解除保護,可依 L1 紀律減碼" if _today_weakening else "－ 目前非超買狀態,正常訊號有效"}
 ║  📊 換手判斷：{_turnover_label}
 ║
 ║  ⭐ {_l3_buy_hist}
@@ -4274,13 +4274,13 @@ def analyze_stock(df, best_params, days_back, symbol, stock_name, results_df, fi
       _sharpe_val = best_params.get('sharpe', None) if isinstance(best_params, dict) else None
       _sharpe_str = f'  Sharpe {_sharpe_val:.2f}' if _sharpe_val is not None else ''
       summary_text += f"\n\n📈 回測平均報酬率：{avg_return:.2%}{_sharpe_str}"
-      summary_text += "\n   ⚠️ 歷史樣本內回測，實際績效可能因過擬合而偏高"
+      summary_text += "\n   ⚠️ 歷史樣本內回測,實際績效可能因過擬合而偏高"
       if avg_return > 0.1:
-        summary_text += "\n🟡 回測表現良好，但請務必在紙上交易驗證後再實單操作。"
+        summary_text += "\n🟡 回測表現良好,但請務必在紙上交易驗證後再實單操作。"
       elif avg_return > 0.03:
-        summary_text += "\n🔵 回測表現一般，參數可能需要調整，建議觀察更多訊號樣本。"
+        summary_text += "\n🔵 回測表現一般,參數可能需要調整,建議觀察更多訊號樣本。"
       else:
-        summary_text += "\n⚫ 回測結果偏弱，此段週期策略效果有限，建議換週期或重新設計。"
+        summary_text += "\n⚫ 回測結果偏弱,此段週期策略效果有限,建議換週期或重新設計。"
 
 
     # === Google Drive 儲存處理 ===
@@ -4291,13 +4291,13 @@ def analyze_stock(df, best_params, days_back, symbol, stock_name, results_df, fi
     folder_name = f"{today_str}_{symbol.replace('.TW', '')}_{clean_name}_{selected_period_text}"
     target_folder = os.path.join(base_drive_folder, folder_name)
 
-    # 若資料夾已存在，先刪除（不印刪除訊息）
+    # 若資料夾已存在,先刪除（不印刪除訊息）
     if os.path.exists(target_folder):
       shutil.rmtree(target_folder)
 
     # 確保資料夾存在（重新建立）
     os.makedirs(target_folder, exist_ok=True)
-    print(f"✅ 已建立新資料夾：{target_folder}")
+    print(f"[V] 已建立新資料夾：{target_folder}")
 
     # 儲存 summary.txt 到本地暫存路徑
     local_summary_path = f'/content/summary_{_safe_sym}.txt'
@@ -4319,8 +4319,8 @@ def analyze_stock(df, best_params, days_back, symbol, stock_name, results_df, fi
       else:
         pass  # 不印訊息
 
-    print(f"✅ 已上傳 summary.txt 及相關圖片至雲端資料夾")
-    # 清理本次暫存檔，避免 /content 跨股票污染
+    print(f"[V] 已上傳 summary.txt 及相關圖片至雲端資料夾")
+    # 清理本次暫存檔,避免 /content 跨股票污染
     try:
         os.remove(local_summary_path)
         for _ci in range(1, 5):
@@ -4416,7 +4416,7 @@ def run_single(stock_raw, period, log_fn=print):
         # ── Step1: 用 6m 資料找最佳參數（訓練期）──
         df_6m, best_params, results_df = run_backtest(symbol, '6m')
         if df_6m is None or best_params is None:
-            log_fn(f"  ⚠️ 6m 回測失敗，跳過")
+            log_fn(f"  ⚠️ 6m 回測失敗,跳過")
             return symbol, symbol, False, '回測失敗', False
         log_fn(f"  📐 6m訓練參數: MA{int(best_params['MA_short'])}/{int(best_params['MA_long'])} "
                f"RSI買{int(best_params['RSI_Buy'])} 勝率{float(best_params['Win_Rate']):.1%}")
@@ -4424,7 +4424,7 @@ def run_single(stock_raw, period, log_fn=print):
         # ── Step2: 用最近 3m 資料產生訊號（樣本外驗證期）──
         df_3m, _, _ = run_backtest(symbol, '3m')
         if df_3m is None or len(df_3m) < 20:
-            log_fn(f"  ⚠️ 3m 資料不足，改用 6m 資料產生訊號")
+            log_fn(f"  ⚠️ 3m 資料不足,改用 6m 資料產生訊號")
             df_signal = df_6m
         else:
             df_signal = df_3m
@@ -4445,22 +4445,22 @@ def run_single(stock_raw, period, log_fn=print):
         _pos_r = _chk3(r'① 位置對嗎？\s*→\s*(.+)', summary_text)
         _mom_r = _chk3(r'② 慣性對嗎？\s*→\s*(.+)', summary_text)
         _cht_r = _chk3(r'③ 圖對嗎？\s*→\s*(.+)',   summary_text)
-        _all_ok_line = all(r.startswith('✅') for r in [_pos_r, _mom_r, _cht_r])
+        _all_ok_line = all(r.startswith('[V]') for r in [_pos_r, _mom_r, _cht_r])
         if _all_ok_line:
-            log_fn(f"  🔔 三核全過，發送 LINE 通知")
+            log_fn(f"  🔔 三核全過,發送 LINE 通知")
             send_line_message(user_id, summary_text, channel_access_token)
         else:
-            log_fn(f"  ℹ️ 三核未全過（位置:{_pos_r[:8]} 慣性:{_mom_r[:8]} 圖:{_cht_r[:8]}），略過 LINE")
+            log_fn(f"  ℹ️ 三核未全過（位置:{_pos_r[:8]} 慣性:{_mom_r[:8]} 圖:{_cht_r[:8]}）,略過 LINE")
 
         # [v31 修正D] L3_AddOn 加碼訊號獨立推播（三核未全過也可推）
         if '加碼訊號 L3_AddOn' in summary_text:
             _addon_start = summary_text.find('加碼訊號 L3_AddOn')
             _addon_end   = summary_text.find('\n\n', _addon_start)
             _addon_excerpt = summary_text[_addon_start - 3 : _addon_end if _addon_end>0 else _addon_start+300]
-            log_fn(f"  🚀 L3_AddOn 加碼訊號，獨立推播")
+            log_fn(f"  🚀 L3_AddOn 加碼訊號,獨立推播")
             send_line_message(user_id, f"🚀 【{stock_name}({symbol}) 加碼訊號】\n" + _addon_excerpt, channel_access_token)
 
-        # 4-B：解析摘要文字取出關鍵數值，寫入 CSV
+        # 4-B：解析摘要文字取出關鍵數值,寫入 CSV
         import re as _re
         def _parse(pattern, text, cast=str):
             m = _re.search(pattern, text)
@@ -4481,10 +4481,10 @@ def run_single(stock_raw, period, log_fn=print):
         )
 
         elapsed = time.time() - t0
-        log_fn(f"  ✅ 完成 {symbol}（{elapsed:.0f}秒）")
+        log_fn(f"  [V] 完成 {symbol}（{elapsed:.0f}秒）")
         return symbol, stock_name, True, '', _all_ok_line
     except Exception as e:
-        log_fn(f"  ❌ 錯誤：{e}")
+        log_fn(f"  [X] 錯誤：{e}")
         return symbol, symbol, False, str(e), False
 
 # ══════════════════════════════════════════════════════════
@@ -4502,7 +4502,7 @@ stock_input = widgets.Text(
 batch_input = widgets.Textarea(
     value='2317\n2330\n3231\n3711\n3455\n3293\n00631L\n009816\n6257',
     description='批次代號:',
-    placeholder='每行一個代號，例如\n2317\n2330\n0050',
+    placeholder='每行一個代號,例如\n2317\n2330\n0050',
     layout=widgets.Layout(width='280px', height='120px')
 )
 batch_delay = widgets.IntSlider(
@@ -4510,7 +4510,7 @@ batch_delay = widgets.IntSlider(
     description='間隔(秒):',
     style={'description_width': '70px'},
     layout=widgets.Layout(width='300px'),
-    tooltip='每支股票分析完後等待的秒數，避免 API 限速'
+    tooltip='每支股票分析完後等待的秒數,避免 API 限速'
 )
 
 # ── 共用設定 ──
@@ -4567,7 +4567,7 @@ def on_run_single(b):
         total_time_label.value = f'總耗時：{int(m)}分{int(s)}秒'
 
 def on_run_batch(b):
-    """批次分析：逐行讀取代號，依序分析，可中途停止"""
+    """批次分析：逐行讀取代號,依序分析,可中途停止"""
     _batch_stop['flag'] = False
     raw_lines = [l.strip() for l in batch_input.value.splitlines() if l.strip()]
     symbols = list(dict.fromkeys(raw_lines))  # 保序去重
@@ -4575,7 +4575,7 @@ def on_run_batch(b):
     if not symbols:
         with output:
             clear_output()
-            print('⚠️ 批次清單為空，請填入股票代號（每行一個）')
+            print('⚠️ 批次清單為空,請填入股票代號（每行一個）')
         return
 
     progress_bar.max   = len(symbols)
@@ -4587,13 +4587,13 @@ def on_run_batch(b):
 
     with output:
         clear_output(wait=True)
-        print(f'📋 批次任務開始：共 {len(symbols)} 支，間隔 {batch_delay.value} 秒')
+        print(f'📋 批次任務開始：共 {len(symbols)} 支,間隔 {batch_delay.value} 秒')
         print(f'   代號清單：{" ".join(symbols)}')
         print()
 
         for i, raw in enumerate(symbols):
             if _batch_stop['flag']:
-                print(f'\n⏹ 使用者中止，已完成 {i}/{len(symbols)} 支')
+                print(f'\n⏹ 使用者中止,已完成 {i}/{len(symbols)} 支')
                 progress_bar.bar_style = 'warning'
                 break
 
@@ -4621,7 +4621,7 @@ def on_run_batch(b):
         elapsed = time.time() - t_total
         m, s   = divmod(elapsed, 60)
         total_time_label.value = f'總耗時：{int(m)}分{int(s)}秒'
-        status_label.value = f'完成 ✅ 分析{len(success_list)}支 / 🔔 三核全過{len(ok_list)}支 / ❌ {len(fail_list)} 失敗'
+        status_label.value = f'完成 [V] 分析{len(success_list)}支 / 🔔 三核全過{len(ok_list)}支 / [X] {len(fail_list)} 失敗'
         progress_bar.bar_style = 'success' if not fail_list else 'warning'
 
         print()
@@ -4630,23 +4630,23 @@ def on_run_batch(b):
         print(f'  📊 分析成功 ({len(success_list)}): {" ".join(success_list) if success_list else "無"}')
         print(f'  🔔 三核全過 ({len(ok_list)}): {" ".join(ok_list) if ok_list else "無"}')
         if fail_list:
-            print(f'  ❌ 失敗 ({len(fail_list)}):')
+            print(f'  [X] 失敗 ({len(fail_list)}):')
             for f in fail_list:
                 print(f'     • {f}')
 
         # 發送批次完成通知
         summary_msg = (
             f'📋 批次分析完成\n'
-            f'共 {len(symbols)} 支，耗時 {int(m)}分{int(s)}秒\n'
+            f'共 {len(symbols)} 支,耗時 {int(m)}分{int(s)}秒\n'
             f'📊 分析成功：{len(success_list)} 支\n'
             f'🔔 三核全過：{" ".join(ok_list) if ok_list else "本次無符合"}\n'
-            + (f'❌ 失敗：{", ".join(fail_list)}' if fail_list else '')
+            + (f'[X] 失敗：{", ".join(fail_list)}' if fail_list else '')
         )
         if ok_list:  # 有三核全過的股票才發 LINE
             send_line_message(user_id, summary_msg, channel_access_token)
         else:
             with output:
-                print(f'  ℹ️ 本批次無股票三核全過（分析成功 {len(success_list)} 支），略過 LINE 通知')
+                print(f'  ℹ️ 本批次無股票三核全過（分析成功 {len(success_list)} 支）,略過 LINE 通知')
 
 def on_stop_batch(b):
     _batch_stop['flag'] = True
